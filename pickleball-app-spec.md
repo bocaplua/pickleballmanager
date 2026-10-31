@@ -108,3 +108,13 @@ Mỗi nội dung chọn một trong ba thể thức khi tạo:
 ## 11. Còn cần chốt
 
 - Mặc định mỗi trận một ván hay best-of-3? (Hiện cho chọn theo từng nội dung hoặc từng vòng.)
+
+## 12. Cập nhật đa môn và cấu hình luật
+
+- Ba môn hiện hỗ trợ: pickleball, cầu lông, bóng bàn; tổ chức theo trận/ván, đánh đơn hoặc đôi, dùng cả ba thể thức hiện có.
+- Khi tạo giải, chọn môn để điền luật mặc định. Có thể chỉnh điểm thắng mỗi ván, cách biệt tối thiểu, trần (để trống = không trần), số ván tối đa (1, 3, 5, 7, 9), số VĐV mỗi đội (1–20), cho hòa vòng tròn và điểm XH thắng/hòa/thua.
+- Mỗi nội dung nhận bản sao luật giải lúc tạo; có thể chỉnh độc lập. Khi đã có đội thì khóa số VĐV mỗi đội; khi có tỷ số thì khóa toàn bộ luật của nội dung. Giải đã có tỷ số thì khóa môn và luật mặc định.
+- Chọn số ván riêng từng trận. Nhập tỷ số kiểm tra theo luật nội dung; bảng XH dùng điểm trận và thống kê hòa; loại trực tiếp luôn có đội thắng.
+- Nếu BTC bật hòa: ván hòa tại đúng mốc điểm thắng, trận hòa khi số ván thắng bằng nhau sau đủ số ván tối đa. Cả ba bộ mẫu đều mặc định không hòa.
+- JSON v2 lưu bản sao cấu hình; tự chuyển JSON v1 sang luật pickleball cũ, giữ nguyên đội, hạt giống, lịch và tỷ số.
+- Cấu trúc chi tiết và nguồn tham khảo: `docs/sport-rules.md`.

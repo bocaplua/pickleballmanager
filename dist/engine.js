@@ -1,11 +1,25 @@
+import {preset,SPORTS,BEST_OF,rulesFor,validateRules,typeFor,ruleSummary} from './sport-rules.js';
 export const uid=()=>globalThis.crypto.randomUUID();
 export const formats={roundrobin:'Vòng tròn',knockout:'Loại trực tiếp',groups:'Vòng bảng + loại trực tiếp'};
-export function validGame(a,b){return Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0&&((Math.max(a,b)===11&&Math.min(a,b)<=9)||(Math.max(a,b)>11&&Math.max(a,b)<15&&Math.abs(a-b)===2)||(Math.max(a,b)===15&&[13,14].includes(Math.min(a,b))));}
-export function result(games,bestOf=1){
- if(!Array.isArray(games)||!games.length||games.length>bestOf)throw Error('Vui lòng nhập đủ tỷ số của trận.');
- let a=0,b=0;const need=bestOf===3?2:1;
- for(const g of games){if(a===need||b===need)throw Error('Trận đã kết thúc; không nhập thêm ván.');if(!Array.isArray(g)||g.length!==2||!validGame(g[0],g[1]))throw Error('Tỷ số chưa hợp lệ. Thắng ở 11, cách 2, trần 15 (15–14 hợp lệ).');g[0]>g[1]?a++:b++;}
- if(a!==need&&b!==need)throw Error('Best-of-3 cần một đội thắng đủ 2 ván.');return a>b?'a':'b';
+export function validGame(a,b,rules=preset()){
+ if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<0)return false;
+ if(a===b)return rules.allowDraw&&a===rules.targetPoints;
+ const high=Math.max(a,b),low=Math.min(a,b),gap=high-low;
+ if(high<rules.targetPoints||(rules.cap!==null&&high>rules.cap)||(rules.winBy===1&&high>rules.targetPoints))return false;
+ if(rules.cap!==null&&high===rules.cap)return gap>=1&&(high===rules.targetPoints||low>=high-rules.winBy);
+ return high===rules.targetPoints?gap>=rules.winBy:gap===rules.winBy;
+}
+export function result(games,bestOf=1,rules=preset()){
+ if(!BEST_OF.includes(bestOf)||!Array.isArray(games)||!games.length||games.length>bestOf)throw Error('Vui lòng nhập đủ tỷ số của trận.');
+ let a=0,b=0;const need=Math.floor(bestOf/2)+1;
+ for(const g of games){
+  if(a===need||b===need)throw Error('Trận đã kết thúc; không nhập thêm ván.');
+  if(!Array.isArray(g)||g.length!==2||!validGame(g[0],g[1],rules))throw Error(`Tỷ số chưa hợp lệ. ${ruleSummary(rules)}.${rules.allowDraw?' Ván hòa ở đúng mốc điểm thắng.':''}`);
+  if(g[0]>g[1])a++;else if(g[1]>g[0])b++;
+ }
+ if(a===need||b===need)return a>b?'a':'b';
+ if(rules.allowDraw&&games.length===bestOf)return a===b?'draw':a>b?'a':'b';
+ throw Error(`${bestOf===1?'Trận một ván':`Best-of-${bestOf}`} cần một đội thắng đủ ${need} ván.`);
 }
 function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const match=(a,b,stage,round,group=null)=>({id:uid(),a,b,stage,round,group,games:[],winner:null,loser:null,status:'pending'});
@@ -20,7 +34,11 @@ export function draw(c){if(c.matches.some(m=>m.games.length))throw Error('Đã c
  if(c.format==='knockout')c.matches=bracket(sorted);
  if(c.format==='groups'){const count=Math.ceil(sorted.length/c.groupSize);if(count<2)throw Error('Cần ít nhất 2 bảng. Giảm số đội mỗi bảng hoặc thêm đội.');if(Math.floor(sorted.length/count)<c.qualifiers)throw Error('Mỗi bảng phải có đủ đội so với số suất đi tiếp.');c.groups=Array.from({length:count},(_,i)=>({id:uid(),name:String.fromCharCode(65+i),teams:[]}));sorted.forEach((id,i)=>{let n=Math.floor(i/count)%2?count-1-i%count:i%count;c.groups[n].teams.push(id);});c.matches=c.groups.flatMap(g=>rr(g.teams,g.id));}propagate(c);return c;
 }
-export function standings(c,group=null){const ids=group?group.teams:c.teams.map(t=>t.id),ms=c.matches.filter(m=>m.stage==='league'&&m.status==='done'&&(!group||m.group===group.id));const rows=ids.map(id=>{const played=ms.filter(m=>m.a===id||m.b===id);let pf=0,pa=0;played.forEach(m=>m.games.forEach(g=>{pf+=g[m.a===id?0:1];pa+=g[m.a===id?1:0];}));return {...c.teams.find(t=>t.id===id),played:played.length,wins:played.filter(m=>m.winner===id).length,losses:played.filter(m=>m.loser===id).length,pf,pa,diff:pf-pa};});const wins=[...new Set(rows.map(r=>r.wins))].sort((a,b)=>b-a);return wins.flatMap(w=>{const tied=rows.filter(r=>r.wins===w),ids=new Set(tied.map(r=>r.id));const head=id=>ms.filter(m=>ids.has(m.a)&&ids.has(m.b)&&m.winner===id).length;return tied.sort((a,b)=>head(b.id)-head(a.id)||b.diff-a.diff||b.pf-a.pf||a.name.localeCompare(b.name,'vi'));});}
+export function standings(c,group=null){
+ const ids=group?group.teams:c.teams.map(t=>t.id),ms=c.matches.filter(m=>m.stage==='league'&&m.status==='done'&&(!group||m.group===group.id)),points=rulesFor(c).ranking;
+ const rows=ids.map(id=>{const played=ms.filter(m=>m.a===id||m.b===id);let pf=0,pa=0;played.forEach(m=>m.games.forEach(g=>{pf+=g[m.a===id?0:1];pa+=g[m.a===id?1:0];}));const wins=played.filter(m=>m.winner===id).length,draws=played.filter(m=>m.draw===true).length,losses=played.length-wins-draws;return {...c.teams.find(t=>t.id===id),played:played.length,wins,draws,losses,points:wins*points.win+draws*points.draw+losses*points.loss,pf,pa,diff:pf-pa};});
+ return [...new Set(rows.map(r=>r.points))].sort((a,b)=>b-a).flatMap(p=>{const tied=rows.filter(r=>r.points===p),ids=new Set(tied.map(r=>r.id));const head=id=>ms.filter(m=>ids.has(m.a)&&ids.has(m.b)&&(m.a===id||m.b===id)).reduce((sum,m)=>sum+(m.winner===id?points.win:m.draw?points.draw:points.loss),0);return tied.sort((a,b)=>head(b.id)-head(a.id)||b.diff-a.diff||b.pf-a.pf||a.name.localeCompare(b.name,'vi'));});
+}
 export function qualify(c){if(c.format!=='groups'||c.qualified)return;const league=c.matches.filter(m=>m.stage==='league');if(!league.length||league.some(m=>m.status!=='done'))return;const ranks=c.groups.map(g=>standings(c,g));const ids=[];for(let r=0;r<c.qualifiers;r++)ranks.forEach((rows,i)=>ids.push(rows[r].id));/* Put qualifiers from a group in separate halves. */
  const seeded=ids.length===4&&ranks.length===2?[ranks[0][0].id,ranks[1][0].id,ranks[0][1].id,ranks[1][1].id]:ids;c.matches.push(...bracket(seeded));c.qualified=true;propagate(c);}
 export function leagueFinished(c){const league=c.matches.filter(m=>m.stage==='league');return league.length>0&&league.every(m=>m.status==='done');}
@@ -35,12 +53,12 @@ export function addMedalMatch(c,stage){
 function refreshMedals(c){const ranks=standings(c);for(const m of c.matches.filter(m=>m.stage!=='league')){const offset=m.stage==='bronze'?2:0;m.a=ranks[offset].id;m.b=ranks[offset+1].id;}}
 export function score(c,id,games,bestOf){
  const m=c.matches.find(m=>m.id===id);if(!m||!m.a||!m.b||m.status==='bye')throw Error('Trận chưa có đủ hai đội.');
- bestOf=bestOf??m.bestOf??c.bestOf;if(![1,3].includes(bestOf))throw Error('Mỗi trận hỗ trợ một ván hoặc best-of-3.');
- const side=result(games,bestOf);
+ const rules=rulesFor(c);bestOf=bestOf??m.bestOf??rules.bestOf;if(!BEST_OF.includes(bestOf))throw Error('Số ván tối đa phải là số lẻ từ 1 đến 9.');
+ const side=result(games,bestOf,{...rules,allowDraw:rules.allowDraw&&m.stage==='league'});
  if(m.stage==='league'&&['groups','roundrobin'].includes(c.format)&&c.matches.some(x=>x.stage!=='league'&&x.games.length))throw Error('Trận sau vòng tròn/vòng bảng đã có tỷ số. Không thể sửa kết quả vòng trước.');
  const affected=new Set([m.id]);for(const x of c.matches){if(affected.has(x.sourceA?.id)||affected.has(x.sourceB?.id)){if(x.games.length)throw Error('Vòng sau đã có kết quả. Không thể sửa trận này.');affected.add(x.id);}}
  if(c.format==='groups'&&m.stage==='league'&&c.qualified){c.matches=c.matches.filter(x=>x.stage==='league');c.qualified=false;}
- m.bestOf=bestOf;m.games=games.map(g=>[...g]);m.winner=m[side];m.loser=m[side==='a'?'b':'a'];m.status='done';
+ m.bestOf=bestOf;m.games=games.map(g=>[...g]);m.winner=side==='draw'?null:m[side];m.loser=side==='draw'?null:m[side==='a'?'b':'a'];if(side==='draw')m.draw=true;else delete m.draw;m.status='done';
  if(c.format==='roundrobin'&&m.stage==='league'&&c.matches.some(x=>x.stage!=='league'))refreshMedals(c);
  propagate(c);qualify(c);return c;
 }
@@ -53,6 +71,43 @@ export function podium(c){
  }
  if(final){if(final.status!=='done'||(bronze&&!['done','bye'].includes(bronze.status)))return null;return [final.winner,final.loser,bronze?.winner].filter(Boolean).map(id=>c.teams.find(t=>t.id===id));}return null;
 }
-export function emptyTournament(){return {version:1,id:uid(),name:'Giải Pickleball của tôi',date:new Date().toLocaleDateString('en-CA'),location:'',demo:false,categories:[]};}
-export function validateData(d){if(!d||d.version!==1||typeof d.name!=='string'||!Array.isArray(d.categories)||d.categories.length>100)throw Error('File không đúng định dạng sao lưu Rally.');const seen=new Set();const add=id=>{if(typeof id!=='string'||!id||seen.has(id))throw Error('ID bị trùng hoặc không hợp lệ.');seen.add(id);};add(d.id);for(const c of d.categories){if(c.format==='roundrobin_medals')c.format='roundrobin';add(c.id);if(!formats[c.format]||![1,3].includes(c.bestOf)||!['single','double'].includes(c.type)||typeof c.name!=='string'||!Array.isArray(c.teams)||!Array.isArray(c.matches)||!Array.isArray(c.groups)||c.teams.length>512||c.matches.length>200000)throw Error('Nội dung thi đấu không hợp lệ.');if(c.format==='groups'&&(!Number.isInteger(c.groupSize)||c.groupSize<2||![1,2].includes(c.qualifiers)))throw Error('Cấu hình vòng bảng không hợp lệ.');const ids=new Set();for(const t of c.teams){add(t.id);ids.add(t.id);if(typeof t.name!=='string'||!Array.isArray(t.players)||t.players.length!==(c.type==='single'?1:2)||t.players.some(p=>typeof p.name!=='string'||typeof p.level!=='string')||!(t.seed===null||Number.isInteger(t.seed)&&t.seed>0))throw Error('Đội hoặc vận động viên không hợp lệ.');}const mids=new Set(c.matches.map(m=>m.id));for(const g of c.groups){add(g.id);if(typeof g.name!=='string'||!Array.isArray(g.teams)||g.teams.some(id=>!ids.has(id)))throw Error('Bảng đấu không hợp lệ.');}for(const m of c.matches){add(m.id);if(m.bestOf!==undefined&&![1,3].includes(m.bestOf))throw Error('Số ván của trận không hợp lệ.');if(!['league','knockout','bronze'].includes(m.stage)||!['pending','done','bye'].includes(m.status)||!Number.isInteger(m.round)||m.round<1||!Array.isArray(m.games)||[m.a,m.b,m.winner,m.loser].some(id=>id!==null&&!ids.has(id))||m.a&&m.a===m.b)throw Error('Trận đấu không hợp lệ.');for(const source of [m.sourceA,m.sourceB])if(source&&(!mids.has(source.id)||!['winner','loser'].includes(source.type)))throw Error('Nhánh đấu không hợp lệ.');if(m.status==='done'){const side=result(m.games,m.bestOf??c.bestOf);if(!m.a||!m.b||m.winner!==m[side]||m.loser!==m[side==='a'?'b':'a'])throw Error('Kết quả trận không nhất quán.');}else if(m.games.length)throw Error('Tỷ số và trạng thái không nhất quán.');}}return d;}
-export function demoTournament(){const d=emptyTournament();d.name='Rally Open 2026';d.location='CLB Pickleball Thảo Điền';d.date='2026-10-31';d.demo=true;const names=[['Đội Sao Mai','Minh Anh','Quang Huy'],['Saigon Aces','Tuấn Kiệt','Đức Anh'],['Green Smash','Hoàng Nam','Quốc Bảo'],['Rally Brothers','Gia Hưng','Nhật Minh'],['Thảo Điền Club','Anh Tuấn','Thành Long'],['Golden Paddles','Hải Đăng','Trung Kiên'],['The Dinkers','Bảo Long','Minh Khang'],['Saigon Spin','Việt Hoàng','Duy Khánh']];const c={id:uid(),name:'Đôi nam',type:'double',format:'groups',bestOf:1,groupSize:4,qualifiers:2,teams:names.map((n,i)=>({id:uid(),name:n[0],players:n.slice(1).map(name=>({name,level:'3.5'})),seed:i<2?i+1:null})),matches:[],groups:[]};draw(c);for(const m of c.matches.slice(0,4))score(c,m.id,[m.round%2?[11,7]:[8,11]]);const w={id:uid(),name:'Đôi nam nữ',type:'double',format:'knockout',bestOf:1,groupSize:4,qualifiers:2,teams:[['Dink & Drive','Linh Chi','Đức Minh'],['Double Joy','Thảo Vy','Quang Vinh'],['Match Point','Ngọc Anh','Hoàng Phúc'],['Happy Rally','Thanh Hà','Bảo An']].map((n,i)=>({id:uid(),name:n[0],players:n.slice(1).map(name=>({name,level:'3.0'})),seed:i===0?1:null})),matches:[],groups:[]};draw(w);d.categories=[c,w];return d;}
+export function emptyTournament(){return {version:2,sport:'pickleball',rules:preset(),id:uid(),name:'Giải thể thao của tôi',date:new Date().toLocaleDateString('en-CA'),location:'',demo:false,categories:[]};}
+export function validateData(d){
+ if(!d||![1,2].includes(d.version)||typeof d.name!=='string'||!Array.isArray(d.categories)||d.categories.length>100)throw Error('File không đúng định dạng sao lưu Rally.');
+ const legacy=d.version===1;
+ if(legacy){d.sport='pickleball';d.rules=preset();}
+ if(!Object.hasOwn(SPORTS,d.sport))throw Error('Môn thể thao trong bản sao lưu không hợp lệ.');
+ validateRules(d.rules);
+ const seen=new Set();const add=id=>{if(typeof id!=='string'||!id||seen.has(id))throw Error('ID bị trùng hoặc không hợp lệ.');seen.add(id);};add(d.id);
+ for(const c of d.categories){
+  if(c.format==='roundrobin_medals')c.format='roundrobin';
+  if(legacy||!c.rules){c.rules={...structuredClone(d.rules),bestOf:c.bestOf??d.rules.bestOf,teamSize:c.type==='single'?1:c.type==='double'?2:d.rules.teamSize};}
+  validateRules(c.rules);add(c.id);
+  if(!Object.hasOwn(formats,c.format)||!BEST_OF.includes(c.bestOf)||!['single','double','team'].includes(c.type)||c.type!==typeFor(c.rules.teamSize)||c.bestOf!==c.rules.bestOf||typeof c.name!=='string'||!Array.isArray(c.teams)||!Array.isArray(c.matches)||!Array.isArray(c.groups)||c.teams.length>512||c.matches.length>200000)throw Error('Nội dung thi đấu không hợp lệ.');
+  if(c.format==='groups'&&(!Number.isInteger(c.groupSize)||c.groupSize<2||![1,2].includes(c.qualifiers)))throw Error('Cấu hình vòng bảng không hợp lệ.');
+  const ids=new Set();for(const t of c.teams){add(t.id);ids.add(t.id);if(typeof t.name!=='string'||!Array.isArray(t.players)||t.players.length!==c.rules.teamSize||t.players.some(p=>typeof p.name!=='string'||typeof p.level!=='string')||!(t.seed===null||Number.isInteger(t.seed)&&t.seed>0))throw Error('Đội hoặc vận động viên không hợp lệ.');}
+  const mids=new Set(c.matches.map(m=>m.id));for(const g of c.groups){add(g.id);if(typeof g.name!=='string'||!Array.isArray(g.teams)||g.teams.some(id=>!ids.has(id)))throw Error('Bảng đấu không hợp lệ.');}
+  for(const m of c.matches){
+   add(m.id);if(m.bestOf!==undefined&&!BEST_OF.includes(m.bestOf))throw Error('Số ván của trận không hợp lệ.');
+   if(!['league','knockout','bronze'].includes(m.stage)||!['pending','done','bye'].includes(m.status)||!Number.isInteger(m.round)||m.round<1||!Array.isArray(m.games)||[m.a,m.b,m.winner,m.loser].some(id=>id!==null&&!ids.has(id))||m.a&&m.a===m.b||m.draw!==undefined&&typeof m.draw!=='boolean')throw Error('Trận đấu không hợp lệ.');
+   for(const source of [m.sourceA,m.sourceB])if(source&&(!mids.has(source.id)||!['winner','loser'].includes(source.type)))throw Error('Nhánh đấu không hợp lệ.');
+   if(m.status==='done'){
+    const side=result(m.games,m.bestOf??c.rules.bestOf,{...c.rules,allowDraw:c.rules.allowDraw&&m.stage==='league'});
+    if(!m.a||!m.b||(side==='draw'?m.draw!==true||m.winner!==null||m.loser!==null:m.draw===true||m.winner!==m[side]||m.loser!==m[side==='a'?'b':'a']))throw Error('Kết quả trận không nhất quán.');
+   }else if(m.games.length||m.draw===true)throw Error('Tỷ số và trạng thái không nhất quán.');
+  }
+ }
+ d.version=2;return d;
+}
+export function setTournamentRules(d,sport,rules){
+ if(!Object.hasOwn(SPORTS,sport))throw Error('Môn thể thao không hợp lệ.');validateRules(rules);
+ if(d.categories.some(c=>c.matches.some(m=>m.games.length)))throw Error('Đã có tỷ số: không thể đổi luật mặc định của giải.');
+ d.sport=sport;d.rules=structuredClone(rules);return d;
+}
+export function setCategoryRules(c,rules){
+ validateRules(rules);
+ if(c.matches.some(m=>m.games.length))throw Error('Đã có tỷ số: luật của nội dung này đã được khóa.');
+ if(c.teams.length&&rules.teamSize!==rulesFor(c).teamSize)throw Error('Đã có đội: không thể đổi số VĐV mỗi đội.');
+ c.rules=structuredClone(rules);c.bestOf=rules.bestOf;c.type=typeFor(rules.teamSize);c.matches=[];c.groups=[];c.qualified=false;return c;
+}
+export function demoTournament(){const d=emptyTournament();d.name='Rally Open 2026';d.location='CLB Pickleball Thảo Điền';d.date='2026-10-31';d.demo=true;const names=[['Đội Sao Mai','Minh Anh','Quang Huy'],['Saigon Aces','Tuấn Kiệt','Đức Anh'],['Green Smash','Hoàng Nam','Quốc Bảo'],['Rally Brothers','Gia Hưng','Nhật Minh'],['Thảo Điền Club','Anh Tuấn','Thành Long'],['Golden Paddles','Hải Đăng','Trung Kiên'],['The Dinkers','Bảo Long','Minh Khang'],['Saigon Spin','Việt Hoàng','Duy Khánh']];const c={id:uid(),name:'Đôi nam',type:'double',format:'groups',bestOf:1,groupSize:4,qualifiers:2,teams:names.map((n,i)=>({id:uid(),name:n[0],players:n.slice(1).map(name=>({name,level:'3.5'})),seed:i<2?i+1:null})),matches:[],groups:[]};draw(c);for(const m of c.matches.slice(0,4))score(c,m.id,[m.round%2?[11,7]:[8,11]]);const w={id:uid(),name:'Đôi nam nữ',type:'double',format:'knockout',bestOf:1,groupSize:4,qualifiers:2,teams:[['Dink & Drive','Linh Chi','Đức Minh'],['Double Joy','Thảo Vy','Quang Vinh'],['Match Point','Ngọc Anh','Hoàng Phúc'],['Happy Rally','Thanh Hà','Bảo An']].map((n,i)=>({id:uid(),name:n[0],players:n.slice(1).map(name=>({name,level:'3.0'})),seed:i===0?1:null})),matches:[],groups:[]};draw(w);d.categories=[c,w];return validateData(d);}
