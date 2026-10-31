@@ -15,7 +15,8 @@ Lần mở đầu có giải mẫu được ghi nhãn rõ. Chọn **Tạo giải
 
 ## Phạm vi
 
-- Đơn / đôi; vòng tròn, loại trực tiếp, vòng bảng + loại trực tiếp.
+- Đơn / đôi; vòng tròn, vòng tròn + tranh huy chương, loại trực tiếp, vòng bảng + loại trực tiếp.
+- Vòng tròn + tranh huy chương: ít nhất 4 đội, đánh vòng tròn một lượt; hạng 1–2 vào chung kết, hạng 3–4 tranh ba. Không có bán kết. Tự tạo hai trận khi hoàn tất vòng tròn; hiển thị hạng 1–4 sau khi cả hai trận kết thúc. Sửa kết quả vòng tròn sẽ tính lại suất vào hai trận nếu chưa nhập tỷ số trận huy chương; khóa sửa khi một trong hai trận đã có kết quả.
 - Hạt giống tách bảng / nhánh, miễn vòng đầu, tranh hạng ba.
 - Một ván hoặc best-of-3 theo nội dung. Thắng ở 11, cách 2, trần 15.
 - Xếp hạng theo số trận thắng, đối đầu trong nhóm bằng điểm, hiệu số, tổng điểm ghi được.
