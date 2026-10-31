@@ -1,11 +1,10 @@
 # Rally — Quản lý giải Pickleball
 
-Web app tiếng Việt theo `../pickleball-app-spec.md`. Không cần cài thư viện. Mã ứng dụng nằm trong `dist/`; `engine.js` chứa luật thi đấu và `app.js` chứa giao diện.
+Web app tiếng Việt theo `pickleball-app-spec.md`. Không cần cài thư viện. Mã ứng dụng nằm trong `dist/`; `engine.js` chứa luật thi đấu và `app.js` chứa giao diện.
 
 ## Chạy trên máy
 
 ```sh
-cd pickleball-manager
 npm run dev
 ```
 
