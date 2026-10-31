@@ -1,1 +1,10 @@
-{"name":"rally-pickleball","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","dev":"python3 -m http.server 4173 --directory dist"}}
+{
+  "name": "rally-pickleball",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "python3 -m http.server 4173 --directory dist",
+    "android:build": "node scripts/build-android.mjs"
+  }
+}

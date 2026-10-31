@@ -29,3 +29,7 @@ Lần mở đầu có giải mẫu được ghi nhãn rõ. Chọn **Tạo giải
 Dữ liệu chỉ có trên trình duyệt đang dùng; chưa đồng bộ giữa thiết bị. Đổi tên miền, xóa dữ liệu trình duyệt hoặc dùng cửa sổ riêng tư có thể làm mất dữ liệu; cần sao lưu JSON. Nếu mọi tiêu chí xếp hạng đều hòa, giao diện dùng tên đội để hiển thị; BTC cần phân định trước khi ghi kết quả trận cuối vòng bảng. Bản đầu không quản lý sân, giờ, thanh toán hay đăng ký online.
 
 Thiết kế cấu hình, quy ước hòa, tương thích dữ liệu và nguồn tham khảo: [docs/sport-rules.md](docs/sport-rules.md).
+
+## Android
+
+Build bản cài thử Android offline bằng `npm run android:build` (Java 17+, Android SDK 36). Kết quả: `releases/rally-android-debug.apk`. Chi tiết cài đặt, build và dữ liệu: [android/README.md](android/README.md).

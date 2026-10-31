@@ -4,3 +4,14 @@ node_modules/
 .env.*
 !.env.example
 *.log
+
+# Android local SDK, Gradle output, APKs, and signing credentials
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/build/
+android/app/build/
+releases/*.apk
+releases/*.sha256
+*.jks
+*.keystore

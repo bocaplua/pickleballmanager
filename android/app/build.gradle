@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'vn.bocaplua.rally'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'vn.bocaplua.rally'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/rallyAssets'))
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.activity:activity:1.11.0'
+}
+
+// The installed APK always contains the current shared web app. No hosted URL is required.
+tasks.register('prepareWebAssets', Sync) {
+    into layout.buildDirectory.dir('generated/rallyAssets/www')
+    from('../../dist')
+    from('../android-bridge.js')
+    filesMatching('styles.css') {
+        // Use system fonts offline; do not request Google Fonts from the Android app.
+        filter { line -> line.trim().startsWith('@import ') ? '' : line }
+    }
+    filesMatching('index.html') {
+        filter { line -> line.replace('</head>', '<script src="android-bridge.js" defer></script></head>') }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'prepareWebAssets' }
