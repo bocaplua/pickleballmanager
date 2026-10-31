@@ -15,10 +15,12 @@ Lần mở đầu có giải mẫu được ghi nhãn rõ. Chọn **Tạo giải
 
 ## Phạm vi
 
-- Đơn / đôi; vòng tròn, vòng tròn + tranh huy chương, loại trực tiếp, vòng bảng + loại trực tiếp.
-- Vòng tròn + tranh huy chương: ít nhất 4 đội, đánh vòng tròn một lượt; hạng 1–2 vào chung kết, hạng 3–4 tranh ba. Không có bán kết. Tự tạo hai trận khi hoàn tất vòng tròn; hiển thị hạng 1–4 sau khi cả hai trận kết thúc. Sửa kết quả vòng tròn sẽ tính lại suất vào hai trận nếu chưa nhập tỷ số trận huy chương; khóa sửa khi một trong hai trận đã có kết quả.
+- Đơn / đôi; vòng tròn, loại trực tiếp, vòng bảng + loại trực tiếp.
+- Vòng tròn: sau khi hoàn tất tất cả trận, Lịch đấu có hai lựa chọn độc lập **Thêm chung kết** (hạng 1–2) và **Thêm tranh hạng 3–4** (hạng 3–4, cần ít nhất 4 đội). Có thể không thêm trận nào. Không tự tạo trận tranh huy chương.
+- Tỷ số: nút **Thêm ván** chuyển riêng trận đang nhập sang best-of-3; thêm ván thứ ba khi hòa 1–1, tối đa 3 ván. Nút **Bớt ván cuối** cho phép quay về trận một ván. Số ván mặc định của nội dung không thay đổi. Quy tắc của từng trận được lưu cùng JSON.
+- Sửa vòng tròn cập nhật hai đội của các trận huy chương chưa có tỷ số; khóa sửa khi một trận huy chương đã có kết quả. Bản sao lưu dùng thể thức `roundrobin_medals` cũ được chuyển sang vòng tròn, giữ nguyên trận và kết quả.
 - Hạt giống tách bảng / nhánh, miễn vòng đầu, tranh hạng ba.
-- Một ván hoặc best-of-3 theo nội dung. Thắng ở 11, cách 2, trần 15.
+- Một ván hoặc best-of-3, mặc định theo nội dung và có thể đổi riêng từng trận. Thắng ở 11, cách 2, trần 15.
 - Xếp hạng theo số trận thắng, đối đầu trong nhóm bằng điểm, hiệu số, tổng điểm ghi được.
 - Tự tạo vòng loại trực tiếp sau khi hoàn thành vòng bảng.
 - Khóa bốc thăm và danh sách đội sau khi có tỷ số; chặn sửa trận khi trận phụ thuộc đã có kết quả.
