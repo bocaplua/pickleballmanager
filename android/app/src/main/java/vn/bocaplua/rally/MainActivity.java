@@ -154,7 +154,7 @@ public class MainActivity extends ComponentActivity {
     private void handleBack() {
         web.evaluateJavascript("(()=>{let m=document.querySelector('dialog[open]');if(m?.open){m.close();return true;}"
                 + "if(document.body.classList.contains('menu-open')){document.body.classList.remove('menu-open');return true;}"
-                + "let b=document.querySelector('nav button[data-id=overview]');if(b&&!b.classList.contains('active')){let t=document.querySelector('nav button[data-id=tournament]');if(t&&!t.classList.contains('active'))t.click();else b.click();return true;}return false;})()",
+                + "let b=document.querySelector('nav button[data-id=overview]');if(b&&!b.classList.contains('active')){let t=document.querySelector('nav button[data-id=tournament]');if(t&&!t.disabled&&!t.classList.contains('active'))t.click();else b.click();return true;}return false;})()",
                 value -> { if (!"true".equals(value)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
