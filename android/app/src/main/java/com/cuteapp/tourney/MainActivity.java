@@ -32,8 +32,12 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.CustomCredential;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialUnsupportedException;
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
+import androidx.credentials.exceptions.NoCredentialException;
 import androidx.credentials.exceptions.ClearCredentialException;
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
@@ -139,6 +143,18 @@ public class MainActivity extends ComponentActivity {
                 + JSONObject.quote(error == null ? "" : error) + "}}));", null);
     }
 
+    private String googleFailure(GetCredentialException error) {
+        if (error instanceof GetCredentialCancellationException) return "Đã hủy đăng nhập Google.";
+        if (error instanceof NoCredentialException) return "Google chưa trả về tài khoản khả dụng. Hãy chọn hoặc thêm tài khoản Google rồi thử lại. (NO_CREDENTIAL)";
+        if (error instanceof GetCredentialUnsupportedException) return "Thiết bị chưa hỗ trợ dịch vụ đăng nhập Google. Hãy cập nhật Dịch vụ Google Play. (UNSUPPORTED)";
+        if (error instanceof GetCredentialProviderConfigurationException) return "Không khởi tạo được dịch vụ đăng nhập Google. (PROVIDER_CONFIGURATION)";
+        String detail = error.getMessage();
+        if (detail == null || detail.isBlank()) detail = "Không có thông tin bổ sung.";
+        detail = detail.replace('\n', ' ').replace('\r', ' ');
+        if (detail.length() > 180) detail = detail.substring(0, 180);
+        return "Chưa đăng nhập Google: " + error.getClass().getSimpleName() + " — " + detail;
+    }
+
     public final class BackupBridge {
         @JavascriptInterface public void requestGoogleSignIn(String clientId) {
             runOnUiThread(() -> {
@@ -146,8 +162,9 @@ public class MainActivity extends ComponentActivity {
                         || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
                 if (googleRequest != null) return;
                 googleRequest = new CancellationSignal();
-                GetGoogleIdOption option = new GetGoogleIdOption.Builder().setServerClientId(GOOGLE_CLIENT)
-                        .setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build();
+                // A deliberate Google button must use the button flow. The bottom-sheet
+                // flow can return no credentials when accounts need reauthentication.
+                GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(GOOGLE_CLIENT).build();
                 GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
                 CredentialManager.create(MainActivity.this).getCredentialAsync(MainActivity.this, request,
                         googleRequest, ContextCompat.getMainExecutor(MainActivity.this),
@@ -161,7 +178,7 @@ public class MainActivity extends ComponentActivity {
                                 } catch (Exception e) { googleResult(null, "Chưa đọc được tài khoản Google. Vui lòng thử lại."); }
                             }
                             @Override public void onError(GetCredentialException e) {
-                                googleResult(null, "Chưa đăng nhập Google. Kiểm tra cấu hình Android/SHA-1 trong Firebase hoặc chọn email.");
+                                googleResult(null, googleFailure(e));
                             }
                         });
             });
