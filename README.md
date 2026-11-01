@@ -12,11 +12,17 @@ Mở http://localhost:4173. Chạy kiểm tra logic bằng `npm test`.
 
 Lần mở đầu có giải mẫu được ghi nhãn rõ. Chọn **Tạo giải mới** để bắt đầu với dữ liệu trống, thêm nội dung, thêm đội rồi bốc thăm. Chọn **Sao lưu** để xuất JSON; **Nhập JSON** để khôi phục.
 
+## Quản lý nhiều giải
+
+**Tổng quan** hiển thị danh sách giải, tìm kiếm và lọc trạng thái. Bấm vào một giải để quản lý đội, bốc thăm, **Trận đấu** và xếp hạng riêng. Trận đấu gộp lịch và nhập/sửa tỷ số. Tạo giải mới giữ nguyên các giải hiện có.
+
+Sao lưu từ Tổng quan xuất toàn bộ danh sách; trong giải xuất riêng giải đang chọn. Nhập JSON mặc định tạo bản sao nếu trùng mã giải; chỉ thay thế khi chọn rõ chế độ cập nhật. Dữ liệu cũ ở `rally-v1` tự chuyển sang danh sách `rally-library-v1`; khóa cũ được giữ lại.
+
 ## Phạm vi
 
 - Pickleball, cầu lông, bóng bàn; chọn môn khi tạo giải. Điểm thắng, cách biệt, trần (có thể bỏ), số ván, số VĐV mỗi đội, cho hòa và điểm XH đều là cấu hình riêng. Nội dung sao chép luật mặc định và có thể chỉnh riêng trước khi nhập tỷ số.
 - Đơn / đôi; vòng tròn, loại trực tiếp, vòng bảng + loại trực tiếp.
-- Vòng tròn: sau khi hoàn tất tất cả trận, Lịch đấu có hai lựa chọn độc lập **Thêm chung kết** (hạng 1–2) và **Thêm tranh hạng 3–4** (hạng 3–4, cần ít nhất 4 đội). Có thể không thêm trận nào. Không tự tạo trận tranh huy chương.
+- Vòng tròn: sau khi hoàn tất tất cả trận, Trận đấu có hai lựa chọn độc lập **Thêm chung kết** (hạng 1–2) và **Thêm tranh hạng 3–4** (hạng 3–4, cần ít nhất 4 đội). Có thể không thêm trận nào. Không tự tạo trận tranh huy chương.
 - Tỷ số: chọn riêng từng trận 1 / best-of-3 / 5 / 7 / 9, hoặc dùng **Thêm ván** / **Bớt ván cuối**. Không đổi số ván mặc định của nội dung. Quy tắc của từng trận được lưu cùng JSON.
 - Sửa vòng tròn cập nhật hai đội của các trận huy chương chưa có tỷ số; khóa sửa khi một trận huy chương đã có kết quả. Bản sao lưu dùng thể thức `roundrobin_medals` cũ được chuyển sang vòng tròn, giữ nguyên trận và kết quả.
 - Hạt giống tách bảng / nhánh, miễn vòng đầu, tranh hạng ba.

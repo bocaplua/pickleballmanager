@@ -50,4 +50,4 @@ Trận hòa lưu `draw: true`, `winner: null`, `loser: null`, trạng thái `don
 - Giải có tỷ số: khóa môn và luật mặc định của giải; vẫn sửa tên, ngày, địa điểm.
 - Sửa luật nội dung trước khi có tỷ số: xóa lịch/bảng chưa thi đấu để bốc thăm lại.
 - JSON v1 tự chuyển v2 với luật pickleball cũ, giữ kết quả, hạt giống, đội, nhánh đấu, số ván riêng. `roundrobin_medals` cũ chuyển về vòng tròn và giữ hai trận đã tạo.
-- JSON v2 kiểm tra cấu hình, số VĐV, kết quả từng trận và quyền hòa theo giai đoạn trước khi nhận dữ liệu. Mã vẫn dùng khóa localStorage `rally-v1` để tìm thấy dữ liệu đã lưu trước đây.
+- JSON v2 kiểm tra cấu hình, số VĐV, kết quả từng trận và quyền hòa theo giai đoạn trước khi nhận dữ liệu. Danh sách giải dùng `rally-library-v1`; đọc và chuyển dữ liệu `rally-v1` cũ khi chưa có danh sách, giữ nguyên khóa cũ. Mỗi giải vẫn dùng schema v2.

@@ -1,6 +1,6 @@
 # Rally Android
 
-Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `vn.bocaplua.rally`, phiên bản `1.0.0`.
+Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `vn.bocaplua.rally`, phiên bản `1.1.0`.
 
 ## Build APK cài thử
 
@@ -24,6 +24,8 @@ adb install -r releases/rally-android-debug.apk
 ```
 
 Không có dữ liệu giải thật trong APK. Lần đầu mở sẽ có dữ liệu mẫu như bản web; chọn Tạo giải mới hoặc nhập JSON từ giải của bạn.
+
+Phiên bản 1.1.0 hỗ trợ danh sách nhiều giải và màn hình Trận đấu chung cho lịch/tỷ số. Cài đè giữ dữ liệu giải cũ và chuyển sang danh sách.
 
 ## Dữ liệu và sao lưu
 

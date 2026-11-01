@@ -26,7 +26,7 @@ Mỗi nội dung chọn một trong ba thể thức khi tạo:
 2. **Loại trực tiếp**: thua là bị loại, có nhánh đấu và trận tranh hạng ba giữa hai đội thua bán kết. Nếu số đội không phải lũy thừa của 2, các hạt giống mạnh nhất được miễn vòng đầu.
 3. **Vòng tròn + loại trực tiếp**: chia bảng đấu vòng tròn, các đội đứng đầu mỗi bảng vào vòng knock-out.
 
-**Tùy chọn sau vòng tròn**: khi tất cả trận vòng tròn kết thúc, màn hình Lịch đấu cho phép BTC thêm riêng **Chung kết** (hạng 1 gặp hạng 2), **Tranh hạng 3–4** (hạng 3 gặp hạng 4, cần ít nhất 4 đội), hoặc giữ nguyên bảng xếp hạng. Không tự tạo hai trận này và không tách thành thể thức riêng. Khi đã thêm trận, thứ hạng tương ứng được quyết định bởi kết quả trận đó.
+**Tùy chọn sau vòng tròn**: khi tất cả trận vòng tròn kết thúc, màn hình Trận đấu cho phép BTC thêm riêng **Chung kết** (hạng 1 gặp hạng 2), **Tranh hạng 3–4** (hạng 3 gặp hạng 4, cần ít nhất 4 đội), hoặc giữ nguyên bảng xếp hạng. Không tự tạo hai trận này và không tách thành thể thức riêng. Khi đã thêm trận, thứ hạng tương ứng được quyết định bởi kết quả trận đó.
 
 ## 4. Tính năng
 
@@ -42,7 +42,7 @@ Mỗi nội dung chọn một trong ba thể thức khi tạo:
 - Bốc thăm ngẫu nhiên có xét hạt giống, tránh các hạt giống rơi vào cùng bảng.
 - Tự chia bảng theo số đội (ví dụ 4 hoặc 5 đội mỗi bảng).
 - Tự tạo toàn bộ trận đấu theo thể thức đã chọn, gồm trận tranh hạng ba.
-- Lịch đấu chỉ liệt kê trận theo vòng, chưa quản lý sân và giờ.
+- Trận đấu chỉ liệt kê trận theo vòng, chưa quản lý sân và giờ.
 - Bốc thăm lại khi chưa có trận nào được nhập tỷ số.
 
 ### 4.3 Nhập tỷ số và xếp hạng
@@ -61,10 +61,11 @@ Mỗi nội dung chọn một trong ba thể thức khi tạo:
 
 | Màn hình | Nội dung |
 |---|---|
-| Tổng quan | Tên giải, ngày, số đội, số trận đã đấu, trận sắp diễn ra |
+| Tổng quan | Danh sách nhiều giải, tìm kiếm, lọc trạng thái, tạo và mở từng giải |
+| Giải đang chọn | Tên giải, ngày, số đội, số trận đã đấu, trận sắp diễn ra |
 | Đội & VĐV | Danh sách, thêm sửa xóa, chọn hạt giống |
 | Bốc thăm | Chọn thể thức, chia bảng, xem kết quả bốc thăm |
-| Lịch đấu | Danh sách trận theo vòng, lọc theo nội dung |
+| Trận đấu | Danh sách trận theo vòng, lọc nội dung/trạng thái, nhập và sửa tỷ số |
 | Tỷ số | Nhập kết quả từng trận |
 | Xếp hạng | Bảng điểm vòng tròn và nhánh đấu |
 
@@ -118,3 +119,7 @@ Mỗi nội dung chọn một trong ba thể thức khi tạo:
 - Nếu BTC bật hòa: ván hòa tại đúng mốc điểm thắng, trận hòa khi số ván thắng bằng nhau sau đủ số ván tối đa. Cả ba bộ mẫu đều mặc định không hòa.
 - JSON v2 lưu bản sao cấu hình; tự chuyển JSON v1 sang luật pickleball cũ, giữ nguyên đội, hạt giống, lịch và tỷ số.
 - Cấu trúc chi tiết và nguồn tham khảo: `docs/sport-rules.md`.
+
+### Quản lý nhiều giải
+
+Mỗi giải có đội, luật, trận và kết quả riêng. Tạo giải mới không ghi đè giải cũ. Tổng quan xuất JSON toàn bộ danh sách; trong giải xuất riêng. Nhập mặc định sao chép khi trùng ID, có lựa chọn cập nhật rõ ràng. Khóa `rally-library-v1` đọc chuyển dữ liệu `rally-v1` cũ và giữ lại khóa cũ. Có kiểm tra xung đột ghi từ tab khác. Chưa đồng bộ giữa thiết bị.
