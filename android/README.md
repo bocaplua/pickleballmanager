@@ -1,6 +1,6 @@
 # Rally Android
 
-Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `com.cuteapp.tourney`, phiên bản `1.3.1`.
+Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `com.cuteapp.tourney`, phiên bản `1.3.2`.
 
 ## Build APK cài thử
 
