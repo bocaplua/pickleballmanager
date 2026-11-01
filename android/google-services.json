@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "696600749590",
+    "project_id": "tourney-55dd6",
+    "storage_bucket": "tourney-55dd6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:696600749590:android:bd7178ba71fef8f16cf737",
+        "android_client_info": {
+          "package_name": "com.cuteapp.tourney"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "696600749590-v9c7lujir39cb1bb7dsan41raj6lsff4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkMLQAv7Bv6kR-FAL-aJnAMlk3Z256ZGM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "696600749590-v9c7lujir39cb1bb7dsan41raj6lsff4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

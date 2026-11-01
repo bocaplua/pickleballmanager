@@ -1,6 +1,6 @@
 # Rally Android
 
-Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `vn.bocaplua.rally`, phiên bản `1.2.1`.
+Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `vn.bocaplua.rally`, phiên bản `1.3.0`.
 
 ## Build APK cài thử
 
@@ -25,15 +25,15 @@ adb install -r releases/rally-android-debug.apk
 
 Không có dữ liệu giải thật trong APK. Lần đầu mở sẽ có dữ liệu mẫu như bản web; chọn Tạo giải mới hoặc nhập JSON từ giải của bạn.
 
-Phiên bản 1.2.1 dùng thanh điều hướng dưới cho điện thoại, kèm màn hình Thêm riêng. Hỗ trợ danh sách nhiều giải và màn hình Trận đấu chung cho lịch/tỷ số. Cài đè giữ dữ liệu giải cũ và chuyển sang danh sách.
+Phiên bản 1.3.0 dùng thanh điều hướng dưới cho điện thoại, kèm màn hình Khác và Tài khoản. Hỗ trợ danh sách nhiều giải và màn hình Trận đấu chung cho lịch/tỷ số. Cài đè giữ dữ liệu giải cũ và chuyển sang danh sách.
 
 ## Dữ liệu và sao lưu
 
 - HTML/CSS/JS lấy từ `dist/` ở mỗi lần build. Giữ chung logic đa môn, đội, bốc thăm, tỷ số và xếp hạng với bản web.
 - `WebViewAssetLoader` phục vụ nội dung bằng HTTPS origin cố định `appassets.androidplatform.net`; localStorage giữ dữ liệu khi đóng/mở lại hoặc cập nhật APK cùng application ID và chữ ký.
-- Không cần đăng nhập, không yêu cầu Internet hay quyền đọc/ghi toàn bộ bộ nhớ. Bản Android dùng font hệ thống để hoạt động offline.
+- Có thể quản lý giải không đăng nhập khi offline. Đăng nhập và đồng bộ cần Internet; chỉ cho phép kết nối các endpoint Firebase của dự án. Không yêu cầu quyền đọc/ghi toàn bộ bộ nhớ. Bản Android dùng font hệ thống để hoạt động offline.
 - Nhập JSON dùng Android Storage Access Framework; Xuất JSON mở hộp thoại chọn nơi lưu. Adapter Android đọc Blob JSON thực tế do bản web tạo và chuyển sang trình lưu native.
-- Dữ liệu trên website và trong app là hai nơi lưu riêng. Chuyển dữ liệu bằng **Sao lưu JSON → Nhập JSON**; không tự đồng bộ giữa thiết bị.
+- Dữ liệu trên website và trong app được lưu riêng trên từng thiết bị. Đăng nhập cùng tài khoản rồi bấm Đồng bộ để gộp dữ liệu qua Firestore, hoặc chuyển bằng **Sao lưu JSON → Nhập JSON**.
 - Gỡ app hoặc xóa dữ liệu ứng dụng có thể mất giải cục bộ. Sao lưu JSON trước khi thực hiện.
 - Khi thay đổi mã web, cần build/cài APK mới để nhận bản cập nhật. Cài đè bằng APK debug phải dùng cùng debug key; bản release cần khóa ký riêng được giữ an toàn ngoài Git.
 
@@ -42,3 +42,5 @@ Phiên bản 1.2.1 dùng thanh điều hướng dưới cho điện thoại, kè
 `npm test` kiểm tra logic giải và adapter xuất JSON (truyền đúng Blob/filename, trạng thái thành công/hủy/lỗi, không ảnh hưởng tải file của trình duyệt). Android lint kiểm tra API/platform và build kiểm tra assets, tài nguyên, manifest và Java. Cần kiểm tra trực tiếp trên điện thoại Android hoặc emulator các luồng: tạo giải, khởi động lại để giữ dữ liệu, nhập JSON, xuất/hủy lưu JSON, bàn phím, nút Back và xoay màn hình trước khi phát hành rộng rãi.
 
 Tài liệu Android chính thức: [load local content / WebViewAssetLoader](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content), [WebChromeClient file chooser](https://developer.android.com/reference/android/webkit/WebChromeClient), [Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files).
+
+Google Android dùng Credential Manager để nhận ID token, rồi Firebase Web SDK đổi sang phiên tài khoản dùng chung với email và web. Không mở OAuth Google trong WebView. Package `vn.bocaplua.rally` và SHA-1 debug đã được đăng ký trong Firebase. Bản phát hành ký khóa khác phải thêm SHA-1 tương ứng. File `android/google-services.json` người dùng cung cấp thuộc package `com.cuteapp.tourney`; được giữ nguyên để tham khảo, không áp dụng plugin Google Services vào APK này. Runtime dùng Firebase config công khai và OAuth web client ID đã xác minh từ file đó.

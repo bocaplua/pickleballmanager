@@ -8,6 +8,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -23,6 +24,17 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.ClearCredentialException;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -36,6 +48,8 @@ public class MainActivity extends ComponentActivity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingBackup;
+    private CancellationSignal googleRequest;
+    private static final String GOOGLE_CLIENT = "696600749590-v9c7lujir39cb1bb7dsan41raj6lsff4.apps.googleusercontent.com";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
@@ -71,7 +85,7 @@ public class MainActivity extends ComponentActivity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if (isAppUrl(request.getUrl())) return loader.shouldInterceptRequest(request.getUrl());
-                // The app works offline and never embeds third-party content or scripts.
+                if (isFirebaseUrl(request.getUrl()) && !request.isForMainFrame()) return null;
                 return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", null,
                         new ByteArrayInputStream(new byte[0]));
             }
@@ -110,7 +124,60 @@ public class MainActivity extends ComponentActivity {
                 && uri.getPort() == -1 && uri.getPath() != null && uri.getPath().startsWith("/assets/");
     }
 
+    private boolean isFirebaseUrl(Uri uri) {
+        String host = uri.getHost();
+        return "https".equals(uri.getScheme()) && uri.getPort() == -1
+                && ("identitytoolkit.googleapis.com".equals(host) || "securetoken.googleapis.com".equals(host)
+                || "firestore.googleapis.com".equals(host) || "tourney-55dd6.firebaseapp.com".equals(host));
+    }
+
+    private void googleResult(String token, String error) {
+        googleRequest = null;
+        if (web == null || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
+        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('rally-google-result',{detail:{token:"
+                + JSONObject.quote(token == null ? "" : token) + ",error:"
+                + JSONObject.quote(error == null ? "" : error) + "}}));", null);
+    }
+
     public final class BackupBridge {
+        @JavascriptInterface public void requestGoogleSignIn(String clientId) {
+            runOnUiThread(() -> {
+                if (web == null || !GOOGLE_CLIENT.equals(clientId)
+                        || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
+                if (googleRequest != null) return;
+                googleRequest = new CancellationSignal();
+                GetGoogleIdOption option = new GetGoogleIdOption.Builder().setServerClientId(GOOGLE_CLIENT)
+                        .setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build();
+                GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
+                CredentialManager.create(MainActivity.this).getCredentialAsync(MainActivity.this, request,
+                        googleRequest, ContextCompat.getMainExecutor(MainActivity.this),
+                        new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                            @Override public void onResult(GetCredentialResponse response) {
+                                try {
+                                    if (!(response.getCredential() instanceof CustomCredential)) throw new IllegalArgumentException();
+                                    CustomCredential credential = (CustomCredential) response.getCredential();
+                                    if (!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) throw new IllegalArgumentException();
+                                    googleResult(GoogleIdTokenCredential.createFrom(credential.getData()).getIdToken(), null);
+                                } catch (Exception e) { googleResult(null, "Chưa đọc được tài khoản Google. Vui lòng thử lại."); }
+                            }
+                            @Override public void onError(GetCredentialException e) {
+                                googleResult(null, "Chưa đăng nhập Google. Kiểm tra cấu hình Android/SHA-1 trong Firebase hoặc chọn email.");
+                            }
+                        });
+            });
+        }
+
+        @JavascriptInterface public void clearGoogleSignIn() {
+            runOnUiThread(() -> {
+                if (web == null || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
+                CredentialManager.create(MainActivity.this).clearCredentialStateAsync(new ClearCredentialStateRequest(),
+                        new CancellationSignal(), ContextCompat.getMainExecutor(MainActivity.this),
+                        new CredentialManagerCallback<Void, ClearCredentialException>() {
+                            @Override public void onResult(Void result) { }
+                            @Override public void onError(ClearCredentialException error) { }
+                        });
+            });
+        }
         @JavascriptInterface public void saveBackup(String json, String filename) {
             if (json == null || json.length() > 10 * 1024 * 1024) { runOnUiThread(() -> backupResult(false, false)); return; }
             runOnUiThread(() -> {
@@ -158,6 +225,7 @@ public class MainActivity extends ComponentActivity {
                 value -> { if (!"true".equals(value)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
+        if (googleRequest != null) googleRequest.cancel();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (web != null) { web.removeJavascriptInterface("RallyAndroid"); web.destroy(); web = null; }
         super.onDestroy();

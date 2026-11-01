@@ -1,6 +1,6 @@
 # Rally — Quản lý giải thể thao
 
-Web app tiếng Việt theo `pickleball-app-spec.md`. Không cần cài thư viện. Mã ứng dụng nằm trong `dist/`; `sport-rules.js` chứa các bộ cấu hình và `engine.js` chứa logic thi đấu và `app.js` chứa giao diện.
+Web app tiếng Việt theo `pickleball-app-spec.md`. Bản chạy được đóng gói trong `dist/`. Chỉ cần cài thư viện khi thay Firebase SDK. Mã ứng dụng nằm trong `dist/`; `sport-rules.js` chứa các bộ cấu hình và `engine.js` chứa logic thi đấu và `app.js` chứa giao diện.
 
 ## Chạy trên máy
 
@@ -38,8 +38,18 @@ Thiết kế cấu hình, quy ước hòa, tương thích dữ liệu và nguồ
 
 ## Điều hướng trên điện thoại
 
-Thanh dưới cố định gồm **Giải đấu · Đội · Trận đấu · Xếp hạng · Thêm**. Mục Thêm là màn hình riêng, giữ thanh điều hướng dưới, gồm tổng quan giải, nội dung, bốc thăm, chỉnh sửa, sao lưu/nhập JSON và sáng/tối. Khi chưa chọn giải, các mục cần giải được khóa. PC tiếp tục dùng menu bên trái.
+Thanh dưới cố định gồm **Giải đấu · Đội · Trận đấu · Xếp hạng · Thêm**. Mục Khác là màn hình riêng, giữ thanh điều hướng dưới, gồm tổng quan giải, nội dung, bốc thăm, chỉnh sửa, sao lưu/nhập JSON và sáng/tối. Khi chưa chọn giải, các mục cần giải được khóa. PC tiếp tục dùng menu bên trái.
 
 ## Android
 
 Build bản cài thử Android offline bằng `npm run android:build` (Java 17+, Android SDK 36). Kết quả: `releases/rally-android-debug.apk`. Chi tiết cài đặt, build và dữ liệu: [android/README.md](android/README.md).
+
+## Tài khoản và đồng bộ Firebase
+
+Đăng ký/đăng nhập email, Google, quên mật khẩu và đăng xuất trong **Khác → Tài khoản**. Header Giải đấu hiển thị tên và trạng thái đồng bộ thật. Bấm icon đồng bộ để gộp dữ liệu trên máy với dữ liệu tài khoản; kết quả chỉ báo thành công sau khi Firestore xác nhận và lưu cục bộ hoàn tất. Không tự tải dữ liệu lên khi đăng nhập.
+
+Mỗi tài khoản có document `rallyLibraries/{uid}` riêng. Quy tắc ở `firebase/firestore.rules` đã được triển khai trong Firebase Console. Transaction kiểm tra revision để không ghi đè thay đổi từ thiết bị khác. Nếu cùng giải bị sửa ở hai nơi, giữ bản đám mây và tạo bản riêng cho dữ liệu trên máy. Xóa giải được truyền qua lần đồng bộ kế tiếp; xung đột xóa/sửa giữ bản đã sửa. Dữ liệu mẫu không được đưa lên mây. Bản hiện tại giới hạn 900 KB UTF-8 mỗi danh sách đồng bộ. Sao lưu JSON vẫn dùng được khi offline.
+
+Cấu hình công khai ở `dist/firebase-config.js`; không chứa service-account. SDK Firebase 13.1.0 được đóng gói cục bộ: `npm ci` rồi `npm run firebase:build`. Firebase yêu cầu Node 24.12+ cho môi trường Node; ứng dụng chạy SDK bản browser. Giữ `dist/firebase-sdk.js` và file license cùng bản build trong Git.
+
+Nguồn chính thức: [Firebase Auth Web](https://firebase.google.com/docs/auth/web/start), [Google trên Android](https://firebase.google.com/docs/auth/android/google-signin), [Firestore transaction](https://firebase.google.com/docs/firestore/manage-data/transactions).
