@@ -36,6 +36,10 @@ Dữ liệu chỉ có trên trình duyệt đang dùng; chưa đồng bộ giữ
 
 Thiết kế cấu hình, quy ước hòa, tương thích dữ liệu và nguồn tham khảo: [docs/sport-rules.md](docs/sport-rules.md).
 
+## Điều hướng trên điện thoại
+
+Thanh dưới cố định gồm **Giải đấu · Đội · Trận đấu · Xếp hạng · Thêm**. Mục Thêm mở bảng tùy chọn gồm tổng quan giải, nội dung, bốc thăm, chỉnh sửa, sao lưu/nhập JSON và sáng/tối. Khi chưa chọn giải, các mục cần giải được khóa. PC tiếp tục dùng menu bên trái.
+
 ## Android
 
 Build bản cài thử Android offline bằng `npm run android:build` (Java 17+, Android SDK 36). Kết quả: `releases/rally-android-debug.apk`. Chi tiết cài đặt, build và dữ liệu: [android/README.md](android/README.md).
