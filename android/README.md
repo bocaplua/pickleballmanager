@@ -1,6 +1,6 @@
 # Rally Android
 
-Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `com.cuteapp.tourney`, phiên bản `1.3.3`.
+Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `com.cuteapp.tourney`, phiên bản `1.3.4`.
 
 ## Build APK cài thử
 
@@ -48,3 +48,5 @@ Google Android dùng Credential Manager để nhận ID token, rồi Firebase We
 Phiên bản 1.3.1 chuyển application ID từ `vn.bocaplua.rally` sang `com.cuteapp.tourney`. Android cài ứng dụng riêng, không tự nhận localStorage của bản cũ. Xuất JSON từ bản cũ rồi nhập sang bản mới, hoặc đăng nhập cùng tài khoản và đồng bộ. Không cần gỡ ứng dụng cũ trước khi chuyển dữ liệu.
 
 Phiên bản 1.3.3: nút Google dùng `GetSignInWithGoogleOption` cho luồng đăng nhập chủ động thay vì luồng bottom sheet `GetGoogleIdOption`. Lỗi hủy, không có tài khoản và provider không khả dụng được phân biệt; lỗi khác giữ thông tin chẩn đoán từ Credential Manager thay vì luôn báo lỗi SHA-1. OAuth Android đã được đối chiếu package/SHA-1, và OAuth Audience đang Production. Chưa kiểm tra trên điện thoại thật vì không có thiết bị ADB kết nối. Hướng dẫn: [Google button flow](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation#create-sign-in-flow).
+
+Phiên bản 1.3.4: header Giải đấu có lời chào, trạng thái đồng bộ và thông báo; các màn hình khác căn giữa tiêu đề.
