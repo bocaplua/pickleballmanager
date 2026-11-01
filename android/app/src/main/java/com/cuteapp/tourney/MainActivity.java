@@ -1,4 +1,4 @@
-package vn.bocaplua.rally;
+package com.cuteapp.tourney;
 
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
@@ -49,7 +49,7 @@ public class MainActivity extends ComponentActivity {
     private ValueCallback<Uri[]> fileCallback;
     private String pendingBackup;
     private CancellationSignal googleRequest;
-    private static final String GOOGLE_CLIENT = "696600749590-v9c7lujir39cb1bb7dsan41raj6lsff4.apps.googleusercontent.com";
+    private static final String GOOGLE_CLIENT = BuildConfig.GOOGLE_WEB_CLIENT_ID;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {

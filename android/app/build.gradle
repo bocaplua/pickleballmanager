@@ -1,14 +1,21 @@
 plugins { id 'com.android.application' }
 
+def firebaseConfig = new groovy.json.JsonSlurper().parse(file('google-services.json'))
+def firebaseClient = firebaseConfig.client.find { it.client_info.android_client_info.package_name == 'com.cuteapp.tourney' }
+if (firebaseClient == null) throw new GradleException('Firebase Android package does not match com.cuteapp.tourney')
+def googleWebClient = firebaseClient.oauth_client.find { it.client_type == 3 }?.client_id
+if (!googleWebClient) throw new GradleException('Firebase configuration is missing the Google Web OAuth client ID')
+
 android {
-    namespace 'vn.bocaplua.rally'
+    namespace 'com.cuteapp.tourney'
     compileSdk 36
     defaultConfig {
-        applicationId 'vn.bocaplua.rally'
+        applicationId 'com.cuteapp.tourney'
         minSdk 26
         targetSdk 36
-        versionCode 5
-        versionName '1.3.0'
+        versionCode 6
+        versionName '1.3.1'
+        buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', '"' + googleWebClient + '"'
     }
     buildFeatures { buildConfig true }
     compileOptions {

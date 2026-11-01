@@ -1,6 +1,6 @@
 # Rally Android
 
-Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `vn.bocaplua.rally`, phiên bản `1.3.0`.
+Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `com.cuteapp.tourney`, phiên bản `1.3.1`.
 
 ## Build APK cài thử
 
@@ -43,4 +43,6 @@ Phiên bản 1.3.0 dùng thanh điều hướng dưới cho điện thoại, kè
 
 Tài liệu Android chính thức: [load local content / WebViewAssetLoader](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content), [WebChromeClient file chooser](https://developer.android.com/reference/android/webkit/WebChromeClient), [Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files).
 
-Google Android dùng Credential Manager để nhận ID token, rồi Firebase Web SDK đổi sang phiên tài khoản dùng chung với email và web. Không mở OAuth Google trong WebView. Package `vn.bocaplua.rally` và SHA-1 debug đã được đăng ký trong Firebase. Bản phát hành ký khóa khác phải thêm SHA-1 tương ứng. File `android/google-services.json` người dùng cung cấp thuộc package `com.cuteapp.tourney`; được giữ nguyên để tham khảo, không áp dụng plugin Google Services vào APK này. Runtime dùng Firebase config công khai và OAuth web client ID đã xác minh từ file đó.
+Google Android dùng Credential Manager để nhận ID token, rồi Firebase Web SDK đổi sang phiên tài khoản dùng chung với email và web. Không mở OAuth Google trong WebView. File `android/app/google-services.json` thuộc package `com.cuteapp.tourney`; build kiểm tra package và lấy OAuth Web client ID từ file này. Bản phát hành ký khóa khác phải thêm SHA-1 tương ứng trong Firebase.
+
+Phiên bản 1.3.1 chuyển application ID từ `vn.bocaplua.rally` sang `com.cuteapp.tourney`. Android cài ứng dụng riêng, không tự nhận localStorage của bản cũ. Xuất JSON từ bản cũ rồi nhập sang bản mới, hoặc đăng nhập cùng tài khoản và đồng bộ. Không cần gỡ ứng dụng cũ trước khi chuyển dữ liệu.
