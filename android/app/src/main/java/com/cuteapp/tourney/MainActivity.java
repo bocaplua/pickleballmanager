@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -25,6 +26,7 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.GetCredentialRequest;
@@ -50,6 +52,7 @@ public class MainActivity extends ComponentActivity {
     private static final String START_URL = "https://" + HOST + "/assets/www/index.html";
     private static final int OPEN_BACKUP = 10, SAVE_BACKUP = 11;
     private WebView web;
+    private FrameLayout root;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingBackup;
     private CancellationSignal googleRequest;
@@ -58,11 +61,13 @@ public class MainActivity extends ComponentActivity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(246, 247, 243));
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.WHITE);
         web = new WebView(this);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        updateSystemBars(false);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -72,7 +77,9 @@ public class MainActivity extends ComponentActivity {
                 view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                         insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             }
-            return insets;
+            // The root already reserves system-bar and keyboard space. Do not
+            // pass the same insets to WebView and add the safe area a second time.
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
         });
         root.requestApplyInsets();
         WebSettings settings = web.getSettings();
@@ -82,7 +89,7 @@ public class MainActivity extends ComponentActivity {
         settings.setAllowContentAccess(true); // SAF content:// files selected by the user.
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(true);
-        web.setBackgroundColor(Color.rgb(246, 247, 243));
+        web.setBackgroundColor(Color.WHITE);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
@@ -143,6 +150,20 @@ public class MainActivity extends ComponentActivity {
                 + JSONObject.quote(error == null ? "" : error) + "}}));", null);
     }
 
+    @SuppressWarnings("deprecation")
+    private void updateSystemBars(boolean dark) {
+        int headerColor = dark ? Color.rgb(30, 45, 38) : Color.WHITE;
+        root.setBackgroundColor(headerColor);
+        web.setBackgroundColor(headerColor);
+        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightStatusBars(!dark);
+        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightNavigationBars(!dark);
+        // Android 15+ draws transparent system bars over the root's inset padding.
+        if (Build.VERSION.SDK_INT < 35) {
+            getWindow().setStatusBarColor(headerColor);
+            getWindow().setNavigationBarColor(headerColor);
+        }
+    }
+
     private String googleFailure(GetCredentialException error) {
         if (error instanceof GetCredentialCancellationException) return "Đã hủy đăng nhập Google.";
         if (error instanceof NoCredentialException) return "Google chưa trả về tài khoản khả dụng. Hãy chọn hoặc thêm tài khoản Google rồi thử lại. (NO_CREDENTIAL)";
@@ -156,11 +177,18 @@ public class MainActivity extends ComponentActivity {
     }
 
     public final class BackupBridge {
+        @JavascriptInterface public void setSystemBars(boolean dark) {
+            runOnUiThread(() -> {
+                if (web == null || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
+                updateSystemBars(dark);
+            });
+        }
         @JavascriptInterface public void requestGoogleSignIn(String clientId) {
             runOnUiThread(() -> {
                 if (web == null || !GOOGLE_CLIENT.equals(clientId)
                         || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
                 if (googleRequest != null) return;
+                Log.i("TourneyAuth", "Requesting Google credential");
                 googleRequest = new CancellationSignal();
                 // A deliberate Google button must use the button flow. The bottom-sheet
                 // flow can return no credentials when accounts need reauthentication.
@@ -174,10 +202,16 @@ public class MainActivity extends ComponentActivity {
                                     if (!(response.getCredential() instanceof CustomCredential)) throw new IllegalArgumentException();
                                     CustomCredential credential = (CustomCredential) response.getCredential();
                                     if (!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) throw new IllegalArgumentException();
-                                    googleResult(GoogleIdTokenCredential.createFrom(credential.getData()).getIdToken(), null);
-                                } catch (Exception e) { googleResult(null, "Chưa đọc được tài khoản Google. Vui lòng thử lại."); }
+                                    String token = GoogleIdTokenCredential.createFrom(credential.getData()).getIdToken();
+                                    Log.i("TourneyAuth", "Google credential received");
+                                    googleResult(token, null);
+                                } catch (Exception e) {
+                                    Log.w("TourneyAuth", "Google credential parsing failed: " + e.getClass().getSimpleName());
+                                    googleResult(null, "Chưa đọc được tài khoản Google. Vui lòng thử lại.");
+                                }
                             }
                             @Override public void onError(GetCredentialException e) {
+                                Log.w("TourneyAuth", "Google credential request failed: " + e.getClass().getSimpleName());
                                 googleResult(null, googleFailure(e));
                             }
                         });
@@ -237,6 +271,7 @@ public class MainActivity extends ComponentActivity {
     private void message(String text) { Toast.makeText(this, text, Toast.LENGTH_LONG).show(); }
     private void handleBack() {
         web.evaluateJavascript("(()=>{let m=document.querySelector('dialog[open]');if(m?.open){m.close();return true;}"
+                + "if(document.querySelector('.account-back')){document.querySelector('.account-back').click();return true;}"
                 + "if(document.body.classList.contains('menu-open')){document.body.classList.remove('menu-open');return true;}"
                 + "let b=document.querySelector('nav button[data-id=overview]');if(b&&!b.classList.contains('active')){let t=document.querySelector('nav button[data-id=tournament]');if(t&&!t.disabled&&!t.classList.contains('active'))t.click();else b.click();return true;}return false;})()",
                 value -> { if (!"true".equals(value)) moveTaskToBack(true); });

@@ -1,6 +1,6 @@
-# Rally Android
+# Tourney Android
 
-Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Rally**, application ID `com.cuteapp.tourney`, phiên bản `1.3.4`.
+Ứng dụng Android đóng gói bản web hiện tại, dùng offline bằng Android WebView. Hỗ trợ Android 8.0 trở lên, với Android System WebView được cập nhật. Tên hiển thị **Tourney**, application ID `com.cuteapp.tourney`, phiên bản `1.3.4`.
 
 ## Build APK cài thử
 
@@ -13,14 +13,29 @@ npm test
 npm run android:build
 ```
 
-Kết quả: `releases/rally-android-debug.apk` và file `.sha256` cùng thư mục. Lệnh build chạy `assembleDebug` và `lintDebug`, sau đó sao chép APK. APK ký bằng debug key của máy build, dùng để cài thử; chưa phải bản phát hành Google Play.
+Kết quả: `releases/tourney-android-debug.apk` và file `.sha256` cùng thư mục. Lệnh build chạy `assembleDebug` và `lintDebug`, sau đó sao chép APK. APK ký bằng debug key của máy build, dùng để cài thử; chưa phải bản phát hành Google Play.
+
+## Build bản release
+
+Khóa ký mặc định: `work/signing/cuteapp.jks`, alias `key0`. Mật khẩu đọc từ
+`android/key.properties` (`storePassword`, `keyPassword`); có thể đặt thêm
+`storeFile` (đường dẫn tính từ thư mục `android/`) và `keyAlias` để đổi khóa.
+File mật khẩu và keystore được bỏ qua bởi Git.
+
+```sh
+npm run android:release
+```
+
+Lệnh chạy build APK, AAB và lint release. Kết quả nằm tại
+`releases/tourney-android-release.apk`, `releases/tourney-android-release.aab`
+và các file SHA-256 tương ứng. Bản release dùng tên Tourney và icon mới.
 
 ## Cài trên điện thoại
 
 Chép APK sang điện thoại Android, mở file và cho phép trình quản lý file đang dùng cài ứng dụng nếu được hỏi. Hoặc khi đã bật USB debugging:
 
 ```sh
-adb install -r releases/rally-android-debug.apk
+adb install -r releases/tourney-android-debug.apk
 ```
 
 Không có dữ liệu giải thật trong APK. Lần đầu mở sẽ có dữ liệu mẫu như bản web; chọn Tạo giải mới hoặc nhập JSON từ giải của bạn.

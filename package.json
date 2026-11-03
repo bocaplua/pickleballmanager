@@ -6,12 +6,19 @@
     "test": "node --test tests/*.test.js",
     "dev": "python3 -m http.server 4173 --directory dist",
     "android:build": "node scripts/build-android.mjs",
-    "firebase:build": "node scripts/build-firebase.mjs"
+    "android:release": "node scripts/build-android.mjs --release",
+    "test:account-deletion:emulator": "npx --yes firebase-tools@15.34.0 emulators:exec --project demo-tourney-deletion --only auth,firestore --non-interactive 'node tests/account-deletion-emulator.mjs'",
+    "firebase:build": "node scripts/build-firebase.mjs",
+    "i18n:build": "node scripts/i18n/build.mjs",
+    "i18n:extract": "node scripts/i18n/catalog.mjs",
+    "preandroid:release": "npm run i18n:build",
+    "preandroid:build": "npm run i18n:build"
   },
   "dependencies": {
     "firebase": "13.1.0"
   },
   "devDependencies": {
+    "acorn": "^8.15.0",
     "esbuild": "0.28.2"
   },
   "overrides": {

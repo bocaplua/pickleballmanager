@@ -1,0 +1,25 @@
+vi: Tiếng Việt
+en: English
+en-IN: English (India)
+zh-Hans: 中文（简体）
+zh-Hant: 繁體中文
+ja: 日本語
+ko: 한국어
+th: ไทย
+hi: हिन्दी
+es: Español
+es-MX: Español (México)
+fr: Français
+de: Deutsch
+pt: Português
+pt-BR: Português (Brasil)
+it: Italiano
+ru: Русский
+ar: العربية
+id: Bahasa Indonesia
+ms: Bahasa Melayu
+tr: Türkçe
+nl: Nederlands
+sv: Svenska
+pl: Polski
+uk: Українська

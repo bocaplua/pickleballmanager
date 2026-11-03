@@ -9,9 +9,19 @@ node_modules/
 android/.gradle/
 android/.kotlin/
 android/local.properties
+android/key.properties
 android/build/
 android/app/build/
 releases/*.apk
+releases/*.aab
 releases/*.sha256
 *.jks
 *.keystore
+
+# Local assistant attachments, previews, translation caches and Hosting cache
+.codex-attachments/
+.firebase/
+work/
+
+# Packaged release downloads (store metadata sources remain versioned)
+releases/*.zip

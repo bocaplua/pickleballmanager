@@ -32,3 +32,26 @@ test('web browsers and non-JSON downloads keep the normal download behavior', ()
     const s = setup(native),a = new s.Anchor();a.href = href;a.download = filename;a.click();assert.deepEqual(s.calls, ['browser-download']);
   }
 });
+
+test('Android system bars follow the saved theme and later theme changes', () => {
+  const themes = [];
+  let dark = true, observerCallback, observedBody, observedOptions;
+  const body = { classList: { contains: name => name === 'dark' && dark } };
+  class Anchor { click() {} }
+  const context = {
+    RallyAndroid: { setSystemBars: value => themes.push(value) },
+    HTMLAnchorElement: Anchor,
+    document: { body },
+    window: { addEventListener() {} },
+    MutationObserver: class {
+      constructor(callback) { observerCallback = callback; }
+      observe(target, options) { observedBody = target; observedOptions = options; }
+    }
+  };
+  vm.runInNewContext(source, context);
+  assert.deepEqual(themes, [true]);
+  assert.equal(observedBody, body);
+  assert.deepEqual(Array.from(observedOptions.attributeFilter), ['class']);
+  dark = false; observerCallback();
+  assert.deepEqual(themes, [true, false]);
+});

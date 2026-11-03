@@ -9,11 +9,11 @@ function content(sport,n=4,format='roundrobin',overrides={}){
 }
 function finish(c){for(let i=0;i<1000;i++){const m=c.matches.find(m=>m.status==='pending'&&m.a&&m.b);if(!m)return;const r=rulesFor(c),n=m.bestOf??r.bestOf;score(c,m.id,Array.from({length:Math.floor(n/2)+1},()=>[r.targetPoints,r.targetPoints-r.winBy]));}throw Error('Không thể hoàn tất giải');}
 
-test('presets are independent copies with validated rules for all three sports',()=>{
- assert.deepEqual(Object.keys(SPORTS),['pickleball','badminton','tabletennis']);
+test('presets are independent copies with validated rules for all supported sports',()=>{
+ assert.deepEqual(new Set(Object.keys(SPORTS)),new Set(['pickleball','badminton','tabletennis','tennis','padel']));
  for(const id of Object.keys(SPORTS))assert.ok(validateRules(preset(id)));
  const a=preset(),b=preset('badminton');a.ranking.win=99;assert.equal(preset().ranking.win,1);assert.equal(b.ranking.win,1);
- assert.throws(()=>preset('tennis'));assert.throws(()=>preset('constructor'));
+ assert.throws(()=>preset('typti'));assert.throws(()=>preset('constructor'));
 });
 test('badminton handles 21 point deuce, sudden death cap and rejects scores beyond the ending point',()=>{
  const r=preset('badminton');
@@ -80,5 +80,5 @@ test('legacy backups retain pickleball scores, seeds, medals and best of three',
 test('invalid rule snapshots and invalid configured scores are rejected on import',()=>{
  for(const patch of [{targetPoints:0},{winBy:0},{cap:5},{bestOf:2},{teamSize:0},{teamSize:21},{allowDraw:'yes'},{ranking:{win:0,draw:0,loss:1}}])assert.throws(()=>validateRules({...preset(),...patch}));
  const c=draw(content('badminton',2));finish(c);const d={...emptyTournament(),sport:'badminton',rules:preset('badminton'),categories:[c]};assert.ok(validateData(JSON.parse(JSON.stringify(d))));
- const wrong=structuredClone(d);wrong.categories[0].rules.targetPoints=22;assert.throws(()=>validateData(wrong));const unknown=structuredClone(d);unknown.sport='tennis';assert.throws(()=>validateData(unknown));
+ const wrong=structuredClone(d);wrong.categories[0].rules.targetPoints=22;assert.throws(()=>validateData(wrong));const unknown=structuredClone(d);unknown.sport='typti';assert.throws(()=>validateData(unknown));
 });

@@ -1,0 +1,9 @@
+<en-US>
+Tourney 1.0.0 closed test.
+• Manage tournaments, events, teams and players.
+• Generate draws, record scores and view standings.
+• Support pickleball, badminton, table tennis, tennis and padel.
+• Record tennis and padel set scores, tie-breaks and deciding match tie-breaks.
+• Choose from 25 interface languages and light/dark themes.
+• Access the English privacy policy and account deletion request page.
+</en-US>

@@ -1,0 +1,6 @@
+Bản thử nghiệm đóng Tourney 1.0.0.
+• Quản lý giải, nội dung, đội và vận động viên.
+• Bốc thăm, nhập tỷ số và theo dõi xếp hạng.
+• Thêm Tennis và Padel với tỷ số set/game, tie-break và match tie-break.
+• Thêm chính sách quyền riêng tư và link yêu cầu xóa tài khoản qua hỗ trợ.
+• Hoàn thiện giao diện sáng/tối, header, footer và cuộn nội dung.

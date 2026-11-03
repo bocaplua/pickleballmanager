@@ -1,3 +1,4 @@
+import {t as tr} from './i18n.js';
 import {emptyLibrary,validateLibrary} from './tournaments.js';
 import {uid} from './engine.js';
 
@@ -29,7 +30,7 @@ export function mergeCloud(local,remote,base=emptyLibrary()){
 }
 export function checkedPayload(library){
  const payload=cloudPayload(library);
- if(new TextEncoder().encode(payload).length>900000)throw Error('Dữ liệu vượt giới hạn đồng bộ của bản hiện tại. Hãy sao lưu JSON.');
+ if(new TextEncoder().encode(payload).length>900000)throw Error(tr('Dữ liệu vượt giới hạn đồng bộ của bản hiện tại. Hãy sao lưu JSON.'));
  return payload;
 }
 
@@ -48,5 +49,5 @@ export async function syncLibrary({readLocal,applyLocal,readRemote,commitRemote,
   const time=new Date().toISOString();acknowledge({payload,revision,time});
   return {conflicts:merged.conflicts+(final===merged?0:final.conflicts),pending:cloudPayload(final.library)!==payload,time};
  }
- throw lastError||Error('Dữ liệu đang thay đổi trên thiết bị khác. Hãy thử đồng bộ lại.');
+ throw lastError||Error(tr('Dữ liệu đang thay đổi trên thiết bị khác. Hãy thử đồng bộ lại.'));
 }

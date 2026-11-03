@@ -1,0 +1,8 @@
+App: Tourney
+Package: com.cuteapp.tourney
+Version: 1.0.0 (12)
+Support email: hanguyen7286@gmail.com
+Privacy policy URL: https://tourney-55dd6.web.app/privacy-policy/
+Delete account URL: https://tourney-55dd6.web.app/delete-account/
+
+Deletion requests are received and handled through the support email. The website does not instantly delete an account.

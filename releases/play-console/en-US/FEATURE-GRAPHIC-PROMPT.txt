@@ -1,0 +1,4 @@
+Tool: built-in image_gen (edit / text-localization).
+Source: Tourney Vietnamese feature graphic, feature-graphic-1024x500.png.
+Prompt: Use case: text-localization. Edit target: the attached Tourney Google Play feature graphic. Change ONLY the Vietnamese subtitle "Quản lý giải đấu" to the exact English subtitle "Tournament Manager". Preserve the large Tourney wordmark, rounded gold trophy, forest green background, subtle court lines, overall composition, typography style and warm white colors. Center the English subtitle beneath Tourney, adjusting subtitle size just enough to fit comfortably. No extra words, no borders, no badges. Keep the same wide 1024:500 aspect ratio; output exactly 1024×500 pixels if possible, opaque background.
+Final export: 1024 × 500 PNG, opaque RGB, resampled using macOS sips.

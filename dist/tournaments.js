@@ -1,11 +1,12 @@
+import {t as tr} from './i18n.js';
 import {uid,validateData,demoTournament} from './engine.js';
 
 export const LIBRARY_KEY='rally-library-v1',LEGACY_KEY='rally-v1';
 export const emptyLibrary=()=>({kind:'rally-library',version:1,activeId:null,tournaments:[]});
 export function validateLibrary(value){
- if(!value||value.kind!=='rally-library'||value.version!==1||!Array.isArray(value.tournaments)||value.tournaments.length>100)throw Error('Danh sách giải không hợp lệ hoặc vượt quá 100 giải.');
- const ids=new Set();for(const tournament of value.tournaments){validateData(tournament);if(ids.has(tournament.id))throw Error('Danh sách có ID giải bị trùng.');ids.add(tournament.id);}
- if(value.activeId!==null&&!ids.has(value.activeId))throw Error('Giải đang chọn không có trong danh sách.');
+ if(!value||value.kind!=='rally-library'||value.version!==1||!Array.isArray(value.tournaments)||value.tournaments.length>100)throw Error(tr('Danh sách giải không hợp lệ hoặc vượt quá 100 giải.'));
+ const ids=new Set();for(const tournament of value.tournaments){validateData(tournament);if(ids.has(tournament.id))throw Error(tr('Danh sách có ID giải bị trùng.'));ids.add(tournament.id);}
+ if(value.activeId!==null&&!ids.has(value.activeId))throw Error(tr('Giải đang chọn không có trong danh sách.'));
  return value;
 }
 export function readLibrary(storage){
@@ -17,21 +18,21 @@ export function readLibrary(storage){
 export function assertFresh(storage,snapshot){
  const raw=storage.getItem(LIBRARY_KEY);
  if(raw!==snapshot.raw||(raw===null&&storage.getItem(LEGACY_KEY)!==snapshot.legacyRaw)){
-  const error=Error('Dữ liệu đã đổi ở tab khác. Đóng hộp thoại và tải lại trang trước khi sửa.');error.code='STORAGE_CONFLICT';throw error;
+  const error=Error(tr('Dữ liệu đã đổi ở tab khác. Đóng hộp thoại và tải lại trang trước khi sửa.'));error.code='STORAGE_CONFLICT';throw error;
  }
 }
 export function writeLibrary(storage,library,snapshot){
  assertFresh(storage,snapshot);const raw=JSON.stringify(validateLibrary(library));storage.setItem(LIBRARY_KEY,raw);return {...snapshot,raw};
 }
 export const activeTournament=library=>library.tournaments.find(t=>t.id===library.activeId)||null;
-export function selectTournament(library,id){if(!library.tournaments.some(t=>t.id===id))throw Error('Không tìm thấy giải đấu.');library.activeId=id;return activeTournament(library);}
+export function selectTournament(library,id){if(!library.tournaments.some(t=>t.id===id))throw Error(tr('Không tìm thấy giải đấu.'));library.activeId=id;return activeTournament(library);}
 export function addTournament(library,tournament){
- validateData(tournament);if(library.tournaments.length>=100)throw Error('Đã đạt giới hạn 100 giải.');
- if(library.tournaments.some(t=>t.id===tournament.id))throw Error('ID giải đã tồn tại.');
+ validateData(tournament);if(library.tournaments.length>=100)throw Error(tr('Đã đạt giới hạn 100 giải.'));
+ if(library.tournaments.some(t=>t.id===tournament.id))throw Error(tr('ID giải đã tồn tại.'));
  library.tournaments.push(tournament);library.activeId=tournament.id;return tournament;
 }
 export function removeTournament(library,id){
- if(!library.tournaments.some(t=>t.id===id))throw Error('Không tìm thấy giải đấu.');
+ if(!library.tournaments.some(t=>t.id===id))throw Error(tr('Không tìm thấy giải đấu.'));
  library.tournaments=library.tournaments.filter(t=>t.id!==id);
  if(library.activeId===id)library.activeId=library.tournaments[0]?.id??null;return library;
 }
@@ -40,7 +41,7 @@ export function parseImport(value){
  return [validateData(value)];
 }
 export function mergeImport(library,incoming,mode='copy'){
- if(!['copy','update'].includes(mode))throw Error('Cách nhập dữ liệu không hợp lệ.');
+ if(!['copy','update'].includes(mode))throw Error(tr('Cách nhập dữ liệu không hợp lệ.'));
  const next=[...library.tournaments],ids=new Set(next.map(t=>t.id)),importedIds=[];
  for(const raw of incoming){
   const t=validateData(structuredClone(raw)),existing=next.findIndex(x=>x.id===t.id);
@@ -51,7 +52,7 @@ export function mergeImport(library,incoming,mode='copy'){
   }
   importedIds.push(t.id);
  }
- if(next.length>100)throw Error('Nhập dữ liệu sẽ vượt giới hạn 100 giải.');
+ if(next.length>100)throw Error(tr('Nhập dữ liệu sẽ vượt giới hạn 100 giải.'));
  library.tournaments=next;library.activeId=importedIds[0]??library.activeId;return importedIds;
 }
 export function tournamentSummary(t){

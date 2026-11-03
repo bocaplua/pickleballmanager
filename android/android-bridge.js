@@ -1,11 +1,16 @@
 // Android-only adapter. Shared app files remain identical to the web version.
 (() => {
   if (!globalThis.RallyAndroid) return;
+  if (RallyAndroid.setSystemBars) {
+    const updateSystemBars = () => RallyAndroid.setSystemBars(document.body.classList.contains('dark'));
+    updateSystemBars();
+    new MutationObserver(updateSystemBars).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
   const originalClick = HTMLAnchorElement.prototype.click;
   const notify = message => {
     const toast = document.querySelector('#toast');
     if (!toast) return;
-    toast.textContent = message;
+    toast.textContent = window.TourneyI18n?.t(message) || message;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 4200);
   };

@@ -1,0 +1,12 @@
+[
+ "Chọn nơi lưu bản sao lưu JSON.",
+ "Không thể tạo bản sao lưu. Vui lòng thử lại.",
+ "Đã lưu bản sao lưu JSON.",
+ "Đã hủy lưu bản sao lưu.",
+ "Không thể lưu file. Vui lòng chọn nơi lưu khác.",
+ "Đã hủy đăng nhập Google.",
+ "Google chưa trả về tài khoản khả dụng. Hãy chọn hoặc thêm tài khoản Google rồi thử lại. (NO_CREDENTIAL)",
+ "Thiết bị chưa hỗ trợ dịch vụ đăng nhập Google. Hãy cập nhật Dịch vụ Google Play. (UNSUPPORTED)",
+ "Không khởi tạo được dịch vụ đăng nhập Google. (PROVIDER_CONFIGURATION)",
+ "Chưa đọc được tài khoản Google. Vui lòng thử lại."
+]

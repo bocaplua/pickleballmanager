@@ -1,0 +1,1 @@
+Tạo giải, quản lý đội và VĐV, bốc thăm, ghi tỷ số và theo dõi xếp hạng.

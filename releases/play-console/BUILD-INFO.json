@@ -1,0 +1,43 @@
+{
+  "applicationId": "com.cuteapp.tourney",
+  "versionName": "1.0.0",
+  "versionCode": 13,
+  "aab": "tourney-1.0.0-13.aab",
+  "sha256": "1f078c6a5d9b7871e0895c5b6beec0f9dc6462579ab34ba9157d9b4712323018",
+  "privacyPolicyUrl": "https://tourney-55dd6.web.app/privacy-policy/",
+  "deleteAccountUrl": "https://tourney-55dd6.web.app/delete-account/",
+  "supportEmail": "hanguyen7286@gmail.com",
+  "featureGraphic": {
+    "file": "feature-graphic-1024x500.png",
+    "width": 1024,
+    "height": 500,
+    "mode": "RGB"
+  },
+  "supportedLanguages": [
+    "vi",
+    "en",
+    "en-IN",
+    "zh-Hans",
+    "zh-Hant",
+    "ja",
+    "ko",
+    "th",
+    "hi",
+    "es",
+    "es-MX",
+    "fr",
+    "de",
+    "pt",
+    "pt-BR",
+    "it",
+    "ru",
+    "ar",
+    "id",
+    "ms",
+    "tr",
+    "nl",
+    "sv",
+    "pl",
+    "uk"
+  ]
+}
