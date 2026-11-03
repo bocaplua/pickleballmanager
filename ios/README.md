@@ -70,3 +70,7 @@ and icons are hosted there. Run `node scripts/prepare-ios-ota.mjs <verified-IPA-
 then deploy with `firebase.legal.json --only hosting`. Generated links and files are
 ignored by Git. The manifest uses the build number (`1`); installation still requires
 a registered device. The final installation link is stored in `work/ios-ota.json`.
+
+Public installation artifacts are hosted in `bocaplua/tourney-ios-releases`. The
+source repository stays private; do not use its authenticated release download URLs
+for an iOS OTA manifest. Verify the binary using an unauthenticated HTTPS request.

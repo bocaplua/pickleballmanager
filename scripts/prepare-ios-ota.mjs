@@ -1,7 +1,7 @@
 // Prepare an unlisted OTA page. IPA hosting must be separately authorized by the owner.
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {execFileSync} from 'node:child_process';import {randomBytes} from 'node:crypto';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const ipaURL=process.argv[2];if(!ipaURL||!ipaURL.startsWith('https://github.com/bocaplua/pickleballmanager/releases/download/'))throw Error('Pass the verified GitHub Release IPA download URL.');
+const ipaURL=process.argv[2];if(!ipaURL||!ipaURL.startsWith('https://github.com/bocaplua/tourney-ios-releases/releases/download/'))throw Error('Pass the verified GitHub Release IPA download URL.');
 const statePath=path.join(root,'work/ios-ota.json');const state=fs.existsSync(statePath)?JSON.parse(fs.readFileSync(statePath)):{};
 state.token??=randomBytes(24).toString('hex');if(!/^[a-f0-9]{48}$/.test(state.token))throw Error('Invalid install token.');
 const base='https://tourney-55dd6.web.app/ios/'+state.token+'/';const dir=path.join(root,'legal-site/public/ios',state.token);fs.mkdirSync(dir,{recursive:true});
