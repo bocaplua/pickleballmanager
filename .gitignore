@@ -25,3 +25,16 @@ work/
 
 # Packaged release downloads (store metadata sources remain versioned)
 releases/*.zip
+
+# iOS generated artifacts and local signing output
+releases/*.xcarchive/
+releases/ios/
+*.ipa
+# Apple signing material
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
+
+# Unlisted OTA artifacts and bearer links
+legal-site/public/ios/

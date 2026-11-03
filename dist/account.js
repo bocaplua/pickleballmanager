@@ -14,13 +14,14 @@ export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=l
  const requireReady=async()=>{await boot();if(!state.configured)throw Error(tr('Chưa kết nối Firebase. Đăng nhập sẽ khả dụng sau khi cấu hình dự án.'));if(!api)throw Error(state.error||tr('Chưa tải được dịch vụ tài khoản. Hãy kiểm tra kết nối.'));};
  const ref=()=>api.doc(db,'rallyLibraries',state.user.uid);
  async function googleToken(){
-  if(!googleWebClientId||!window.RallyAndroid?.requestGoogleSignIn)throw Error(tr('Chưa cấu hình đăng nhập Google trên Android.'));
+  const native=window.RallyAndroid||window.RallyIOS;
+  if(!googleWebClientId||!native?.requestGoogleSignIn)throw Error(tr('Chưa cấu hình đăng nhập Google trên Android.'));
   return new Promise((resolve,reject)=>{
    let timer;const finish=(error,token)=>{window.removeEventListener('rally-google-result',handler);clearTimeout(timer);error?reject(error):resolve(token);};
    const handler=e=>e.detail?.token?finish(null,e.detail.token):finish(Error(e.detail?.error||tr('Đã hủy xác thực Google.')));
    window.addEventListener('rally-google-result',handler);
    timer=setTimeout(()=>finish(Error(tr('Xác thực Google đã hết thời gian chờ. Vui lòng thử lại.'))),180000);
-   try{window.RallyAndroid.requestGoogleSignIn(googleWebClientId);}catch(error){finish(error);}
+   try{native.requestGoogleSignIn(googleWebClientId);}catch(error){finish(error);}
   });
  }
  async function boot(){
@@ -45,7 +46,7 @@ export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=l
  return {state,boot,
   async login(email,password){await requireReady();await api.signInWithEmailAndPassword(auth,email,password);},
   async register(name,email,password){await requireReady();const result=await api.createUserWithEmailAndPassword(auth,email,password);await api.updateProfile(result.user,{displayName:name});state.user=result.user;notify();let verificationSent=false;try{await api.sendEmailVerification(result.user);verificationSent=true;}catch{state.error=tr('Đã tạo tài khoản nhưng chưa gửi được email xác minh.');notify();}return {verificationSent};},
-  async google(){await requireReady();if(window.RallyAndroid){await api.signInWithCredential(auth,api.GoogleAuthProvider.credential(await googleToken()));}else await api.signInWithPopup(auth,new api.GoogleAuthProvider());},
+  async google(){await requireReady();if(window.RallyAndroid||window.RallyIOS){await api.signInWithCredential(auth,api.GoogleAuthProvider.credential(await googleToken()));}else await api.signInWithPopup(auth,new api.GoogleAuthProvider());},
   async deleteAccount({password='',provider}={}){
    await requireReady();if(state.busy)throw Error(tr('Đang xử lý dữ liệu. Vui lòng chờ.'));
    const user=auth.currentUser;if(!user)throw Error(tr('Vui lòng đăng nhập trước khi xóa tài khoản.'));
@@ -54,19 +55,19 @@ export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=l
    state.busy=true;state.error='';notify();
    try{
     if(provider==='password'){if(!password)throw Error(tr('Nhập mật khẩu để xác nhận.'));await api.reauthenticateWithCredential(user,api.EmailAuthProvider.credential(user.email,password));}
-    else if(provider==='google.com'){if(window.RallyAndroid)await api.reauthenticateWithCredential(user,api.GoogleAuthProvider.credential(await googleToken()));else await api.reauthenticateWithPopup(user,new api.GoogleAuthProvider());}
+    else if(provider==='google.com'){if(window.RallyAndroid||window.RallyIOS)await api.reauthenticateWithCredential(user,api.GoogleAuthProvider.credential(await googleToken()));else await api.reauthenticateWithPopup(user,new api.GoogleAuthProvider());}
     else throw Error(tr('Phương thức xác thực này chưa được hỗ trợ.'));
     const core=createAccountDeletion({sdk:api,auth,db,onLocked:()=>{state.deletionPending=true;notify();},clearLocal:async()=>{
      if(!clearLocal)throw Error(tr('Chưa thể xóa dữ liệu trên thiết bị.'));
      await clearLocal();storage.removeItem(metadataKey(user.uid));
     }});
     const result=await core.erase(user);record=null;remotePayload=undefined;
-    try{window.RallyAndroid?.clearGoogleSignIn?.();}catch{}
+    try{(window.RallyAndroid||window.RallyIOS)?.clearGoogleSignIn?.();}catch{}
     return result;
    }catch(error){state.error=accountError(error);throw error;}finally{state.busy=false;notify();}
   },
   async reset(email){await requireReady();await api.sendPasswordResetEmail(auth,email);},
-  async logout(){await requireReady();if(state.busy)throw Error(tr('Đang đồng bộ. Vui lòng chờ hoàn tất.'));await api.signOut(auth);window.RallyAndroid?.clearGoogleSignIn?.();},
+  async logout(){await requireReady();if(state.busy)throw Error(tr('Đang đồng bộ. Vui lòng chờ hoàn tất.'));await api.signOut(auth);(window.RallyAndroid||window.RallyIOS)?.clearGoogleSignIn?.();},
   localChanged(){if(state.user&&!state.busy&&!state.deletionPending){state.status=navigator.onLine&&remotePayload===cloudPayload(readLocal())?'synced':'pending';notify();}},
   async sync(){
    await requireReady();if(!state.user)throw Error(tr('Đăng nhập để đồng bộ dữ liệu.'));if(state.deletionPending)throw Error(tr('Tài khoản đang được xóa. Không thể đồng bộ thêm dữ liệu.'));if(state.busy)return;

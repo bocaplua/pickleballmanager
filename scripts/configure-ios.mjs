@@ -1,0 +1,10 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {execFileSync} from 'node:child_process';
+import {firebaseConfig,googleWebClientId} from '../dist/firebase-config.js';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const source=path.join(root,'ios/GoogleService-Info.plist');
+const read=file=>JSON.parse(execFileSync('/usr/bin/plutil',['-convert','json','-o','-',file],{encoding:'utf8'}));
+const config=read(source),app=read(path.join(root,'ios/App/App/Info.plist'));
+if(config.BUNDLE_ID!=='com.cuteapp.tourney'||config.PROJECT_ID!==firebaseConfig.projectId||!config.CLIENT_ID||!config.REVERSED_CLIENT_ID)throw Error('Firebase iOS configuration does not match Tourney.');
+if(app.GIDClientID!==config.CLIENT_ID||app.GIDServerClientID!==googleWebClientId||!app.CFBundleURLTypes?.some(type=>type.CFBundleURLSchemes?.includes(config.REVERSED_CLIENT_ID)))throw Error('Google iOS sign-in IDs or callback URL are inconsistent.');
+fs.copyFileSync(source,path.join(root,'ios/App/App/GoogleService-Info.plist'));
+console.log('Validated Firebase iOS and Google OAuth configuration for Tourney.');

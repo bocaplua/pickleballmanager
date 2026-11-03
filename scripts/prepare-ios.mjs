@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';
+import {build} from 'esbuild';
+import {fileURLToPath} from 'node:url';
+import './configure-ios.mjs';
+const root=new URL('../',import.meta.url),web=new URL('work/ios-web/',root);
+await fs.mkdir(web,{recursive:true});await fs.cp(new URL('dist/',root),web,{recursive:true});
+let index=await fs.readFile(new URL('index.html',web),'utf8');
+index=index.replace('<script type="module" src="app.js"></script>','<script type="module" src="ios-entry.js"></script>');
+await fs.writeFile(new URL('index.html',web),index);
+let css=await fs.readFile(new URL('styles.css',web),'utf8');css=css.split('\n').filter(line=>!line.trim().startsWith('@import ')).join('\n');await fs.writeFile(new URL('styles.css',web),css);
+await build({entryPoints:[fileURLToPath(new URL('mobile/ios-bridge.js',root))],bundle:true,format:'iife',target:'safari15',outfile:fileURLToPath(new URL('ios-native.js',web))});
+await fs.writeFile(new URL('ios-entry.js',web),"import './ios-native.js';\nawait import('./app.js');\n");
+console.log('Prepared offline iOS assets with native bridge.');
