@@ -4,6 +4,7 @@ import {Directory,Encoding,Filesystem} from '@capacitor/filesystem';
 import {Share} from '@capacitor/share';
 import {createIOSAdapter} from './ios-core.js';
 if(Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='ios'){
+ document.body.classList.add('native-ios');
  const auth=registerPlugin('TourneyAuth');
  window.RallyIOS=createIOSAdapter({auth,filesystem:Filesystem,share:Share,cache:Directory.Cache,encoding:Encoding.UTF8,
   dispatch:detail=>window.dispatchEvent(new CustomEvent('rally-google-result',{detail}))});

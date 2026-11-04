@@ -3,8 +3,9 @@ import {firebaseConfig,googleWebClientId} from './firebase-config.js';
 import {emptyLibrary,validateLibrary} from './tournaments.js';
 import {cloudPayload,syncLibrary} from './cloud-sync.js';
 import {createAccountDeletion} from './account-deletion.js';
+import {initializeAccountAuth} from './auth-runtime.js';
 
-export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=localStorage}){
+export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=localStorage,loadSDK=()=>import('./firebase-sdk.js')}){
  const state={configured:!!firebaseConfig,user:null,status:'guest',lastSync:null,error:'',busy:false,deletionPending:false};
  let api,auth,db,stopWatch,record=null,session=0,bootPromise,remotePayload;
  const notify=()=>changed({...state});
@@ -29,21 +30,25 @@ export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=l
   bootPromise=(async()=>{
    if(!firebaseConfig){state.status='unconfigured';notify();return;}
    try{
-    const sdk=await import('./firebase-sdk.js'),app=sdk,a=sdk,f=sdk;
-    api=sdk;const instance=app.initializeApp(firebaseConfig);auth=a.getAuth(instance);db=f.getFirestore(instance);
+    const sdk=await loadSDK(),app=sdk,a=sdk,f=sdk;
+    api=sdk;const instance=app.initializeApp(firebaseConfig);auth=initializeAccountAuth(a,instance,!!window.RallyIOS);db=f.getFirestore(instance);
     a.onAuthStateChanged(auth,user=>{
+     if(user&&state.user?.uid===user.uid){state.user=user;notify();return;}
      session++;stopWatch?.();remotePayload=undefined;record=user?loadMeta(user.uid):null;
      state.deletionPending=false;state.user=user;state.lastSync=record?.time||null;state.status=user?'pending':'guest';state.error='';notify();
      if(user){const generation=session;const stopLibrary=f.onSnapshot(ref(),{includeMetadataChanges:true},snap=>{
       if(generation!==session||state.busy||state.deletionPending||snap.metadata.fromCache)return;
       try{const remote=snap.exists()?snap.data():null;if(remote)validateLibrary(JSON.parse(remote.payload));remotePayload=remote?.payload;state.status=remotePayload===cloudPayload(readLocal())?'synced':'pending';if(state.status==='synced'&&record?.revision!==remote.revision)saveMeta({payload:remote.payload,revision:remote.revision,time:remote.updatedAt?.toDate?.().toISOString()||new Date().toISOString()});notify();}
       catch{state.status='error';state.error=tr('Bản đồng bộ chưa đọc được. Dữ liệu trên máy vẫn được giữ.');notify();}
-     },()=>{if(generation!==session||state.busy||state.deletionPending)return;state.status='error';state.error=tr('Chưa đọc được dữ liệu đám mây. Kiểm tra kết nối và quyền Firestore.');notify();});const stopDeletion=f.onSnapshot(f.doc(db,'accountDeletions',user.uid),snap=>{if(generation!==session||state.busy||!snap.exists())return;state.deletionPending=true;state.status='error';state.error=tr('Tài khoản đang được xóa. Hãy hoàn tất xóa tài khoản để tiếp tục.');notify();},()=>{});stopWatch=()=>{stopLibrary();stopDeletion();};}
+     },()=>{if(generation!==session||state.busy||state.deletionPending)return;state.status='error';state.error=tr('Chưa đọc được dữ liệu đám mây. Kiểm tra kết nối và quyền Firestore.');notify();});const stopDeletion=f.onSnapshot(f.doc(db,'accountDeletions',user.uid),snap=>{if(generation!==session||state.busy||!snap.exists())return;state.deletionPending=true;state.status='error';state.error=tr('Tài khoản đang được xóa. Hãy hoàn tất xóa tài khoản để tiếp tục.');notify();},()=>{});stopWatch=()=>{stopLibrary();stopDeletion();};
+      // Run after Auth boot completes, including a restored login session.
+      queueMicrotask(()=>{if(generation===session&&!state.deletionPending)account.sync().catch(()=>{});});
+     }
     });
    }catch{state.status='error';state.error=tr('Không kết nối được dịch vụ tài khoản. Hãy thử lại khi có mạng.');notify();}
   })();return bootPromise;
  }
- return {state,boot,
+ const account={state,boot,
   async login(email,password){await requireReady();await api.signInWithEmailAndPassword(auth,email,password);},
   async register(name,email,password){await requireReady();const result=await api.createUserWithEmailAndPassword(auth,email,password);await api.updateProfile(result.user,{displayName:name});state.user=result.user;notify();let verificationSent=false;try{await api.sendEmailVerification(result.user);verificationSent=true;}catch{state.error=tr('Đã tạo tài khoản nhưng chưa gửi được email xác minh.');notify();}return {verificationSent};},
   async google(){await requireReady();if(window.RallyAndroid||window.RallyIOS){await api.signInWithCredential(auth,api.GoogleAuthProvider.credential(await googleToken()));}else await api.signInWithPopup(auth,new api.GoogleAuthProvider());},
@@ -82,6 +87,7 @@ export function createAccount({readLocal,applyLocal,clearLocal,changed,storage=l
    }catch(error){state.status='error';state.error=error.message;throw error;}finally{state.busy=false;notify();}
   }
  };
+ return account;
 }
 
 export function accountError(error){

@@ -1,7 +1,7 @@
 # Tourney for iOS
 
 Native iPhone/iPad wrapper using Capacitor 8.5.3 and Google Sign-In 9.2.0.
-Bundle ID: `com.cuteapp.tourney`. Version: `1.0.0`, iOS build `1`.
+Bundle ID: `com.cuteapp.tourney`. Version: `1.0.0`, iOS build `12`.
 Minimum OS: iOS 15. The Android project remains independent.
 
 ## Build
@@ -51,7 +51,7 @@ TestFlight submission.
 
 ## Validation and remaining manual checks
 
-The simulator build, unsigned archive, signed Ad Hoc archive and IPA export succeeded. The final IPA is `releases/tourney-ios-1.0.0-1.ipa`; its SHA-256 is stored alongside it. The signed bundle and embedded profile were verified. The JavaScript
+The simulator build, unsigned archive, signed Ad Hoc archive and IPA export succeeded. The final IPA is `releases/tourney-ios-1.0.0-12.ipa`; its SHA-256 is stored alongside it. The signed bundle and embedded profile were verified. The JavaScript
 suite includes native token delivery, sign-in error handling/concurrency and JSON
 export/cleanup tests. Full Google sign-in with a real account, share-sheet completion,
 JSON import, keyboard layout and physical-device safe areas still require interactive
@@ -68,7 +68,7 @@ authorizes publication of the embedded provisioning profile and its device IDs.
 Firebase Spark blocks executable files, so only the installation page, manifest
 and icons are hosted there. Run `node scripts/prepare-ios-ota.mjs <verified-IPA-URL>`
 then deploy with `firebase.legal.json --only hosting`. Generated links and files are
-ignored by Git. The manifest uses the build number (`1`); installation still requires
+ignored by Git. The manifest uses the build number (`12`); installation still requires
 a registered device. The final installation link is stored in `work/ios-ota.json`.
 
 Public installation artifacts are hosted in `bocaplua/tourney-ios-releases`. The

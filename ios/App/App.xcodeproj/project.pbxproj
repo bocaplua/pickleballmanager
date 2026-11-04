@@ -323,7 +323,7 @@
                 "CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
                 "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = tourney_profile;
                 DEVELOPMENT_TEAM = SA7ZPNUT87;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 12;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -348,7 +348,7 @@
                 "CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
                 "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = tourney_profile;
                 DEVELOPMENT_TEAM = SA7ZPNUT87;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 12;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (

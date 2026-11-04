@@ -26,3 +26,23 @@ test('single-game league supports an independent best-of-three final and bronze'
 test('per-match rules persist in JSON and override the category default',()=>{const c=draw(category(4,'roundrobin'));finish(c);addMedalMatch(c,'knockout');score(c,c.matches.at(-1).id,[[11,8],[11,6]],3);const d={...emptyTournament(),categories:[c]},restored=validateData(JSON.parse(JSON.stringify(d)));assert.equal(restored.categories[0].matches.at(-1).bestOf,3);assert.deepEqual(podium(restored.categories[0]),podium(c));const bad=structuredClone(d);bad.categories[0].matches.at(-1).bestOf=1;assert.throws(()=>validateData(bad));const invalid=structuredClone(d);invalid.categories[0].matches.at(-1).bestOf=5;assert.throws(()=>validateData(invalid));});
 test('legacy medal format migrates to round robin with all saved results preserved',()=>{const c=draw(category(4,'roundrobin'));finish(c);addMedalMatch(c,'knockout');addMedalMatch(c,'bronze');finish(c);const original=structuredClone(c.matches);c.format='roundrobin_medals';const d=validateData({...emptyTournament(),categories:[c]});assert.equal(d.categories[0].format,'roundrobin');assert.deepEqual(c.matches,original);assert.equal(podium(c).length,4);assert.equal(Object.keys(formats).length,3);});
 test('switching an unplayed downstream game to best-of-three does not alter semifinal advancement',()=>{const c=draw(category(4));for(const m of c.matches.filter(m=>m.round===1))score(c,m.id,[[11,8]]);const final=c.matches.find(m=>m.stage==='knockout'&&m.round===2);score(c,final.id,[[11,8],[11,9]],3);assert.equal(final.bestOf,3);assert.equal(final.winner,final.a);assert.throws(()=>score(c,c.matches[0].id,[[2,11]]));});
+
+test('swapping teams across groups keeps balanced membership and regenerates only affected fixtures',async()=>{
+ const {swapGroupTeams}=await import('../dist/engine.js');const c=draw(category(12,'groups'));const before=structuredClone(c),a=c.groups[0].teams[0],b=c.groups[1].teams[0];
+ swapGroupTeams(c,a,b);
+ assert.equal(c.groups[0].teams[0],b);assert.equal(c.groups[1].teams[0],a);
+ assert.deepEqual(c.groups.map(g=>g.teams.length),before.groups.map(g=>g.teams.length));
+ assert.equal(new Set(c.groups.flatMap(g=>g.teams)).size,12);
+ assert.deepEqual(c.matches.filter(m=>m.group===c.groups[2].id),before.matches.filter(m=>m.group===c.groups[2].id));
+ for(const g of c.groups){const ms=c.matches.filter(m=>m.group===g.id);assert.equal(ms.length,6);assert.ok(ms.every(m=>g.teams.includes(m.a)&&g.teams.includes(m.b)));assert.equal(new Set(ms.map(m=>[m.a,m.b].sort().join(':'))).size,6);}
+ validateData({...emptyTournament(),categories:[c]});finish(c);assert.ok(podium(c));
+});
+test('group swaps reject scored draws and invalid teams without changing any data',async()=>{
+ const {swapGroupTeams}=await import('../dist/engine.js');const c=draw(category(8,'groups'));const a=c.groups[0].teams[0],b=c.groups[1].teams[0],before=structuredClone(c);
+ assert.throws(()=>swapGroupTeams(c,a,'missing'));assert.deepEqual(c,before);
+ score(c,c.matches[0].id,[[11,7]]);const scored=structuredClone(c);assert.throws(()=>swapGroupTeams(c,a,b));assert.deepEqual(c,scored);
+});
+test('swapping slots within a group and dropping onto the same team are valid',async()=>{
+ const {swapGroupTeams}=await import('../dist/engine.js');const c=draw(category(7,'groups')),a=c.groups[0].teams[0],b=c.groups[0].teams[1];
+ const before=structuredClone(c);swapGroupTeams(c,a,a);assert.deepEqual(c,before);swapGroupTeams(c,a,b);assert.equal(c.groups[0].teams[0],b);assert.equal(c.groups[0].teams[1],a);validateData({...emptyTournament(),categories:[c]});
+});

@@ -1,7 +1,7 @@
 import {t as tr,html} from './i18n.js';
 import {preset,SPORTS,BEST_OF,rulesFor,validateRules,typeFor,ruleSummary,isSetScoring,bestOfOptions,isMatchTieBreak} from './sport-rules.js';
 export const uid=()=>globalThis.crypto.randomUUID();
-export const formats={roundrobin:tr('Vòng tròn'),knockout:tr('Loại trực tiếp'),groups:tr('Vòng bảng + loại trực tiếp')};
+export const formats={get roundrobin(){return tr('Vòng tròn')},get knockout(){return tr('Loại trực tiếp')},get groups(){return tr('Vòng bảng + loại trực tiếp')}};
 export function validGame(a,b,rules=preset(),matchTieBreak=false){
  if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<0)return false;
  if(isSetScoring(rules)){
@@ -39,6 +39,19 @@ export function draw(c){if(c.matches.some(m=>m.games.length))throw Error(tr('Đ�
  if(c.format==='roundrobin')c.matches=rr(sorted);
  if(c.format==='knockout')c.matches=bracket(sorted);
  if(c.format==='groups'){const count=Math.ceil(sorted.length/c.groupSize);if(count<2)throw Error(tr('Cần ít nhất 2 bảng. Giảm số đội mỗi bảng hoặc thêm đội.'));if(Math.floor(sorted.length/count)<c.qualifiers)throw Error(tr('Mỗi bảng phải có đủ đội so với số suất đi tiếp.'));c.groups=Array.from({length:count},(_,i)=>({id:uid(),name:String.fromCharCode(65+i),teams:[]}));sorted.forEach((id,i)=>{let n=Math.floor(i/count)%2?count-1-i%count:i%count;c.groups[n].teams.push(id);});c.matches=c.groups.flatMap(g=>rr(g.teams,g.id));}propagate(c);return c;
+}
+// Swap slots rather than moving into a full group: group sizes and qualifier counts stay valid.
+export function swapGroupTeams(c,first,second){
+ if(c.matches.some(m=>m.games.length)||c.qualified)throw Error(tr('Bốc thăm đã được khóa vì đã có kết quả thi đấu.'));
+ const a=c.groups.find(g=>g.teams.includes(first)),b=c.groups.find(g=>g.teams.includes(second));
+ if(c.format!=='groups'||!a||!b||!c.teams.some(t=>t.id===first)||!c.teams.some(t=>t.id===second))throw Error(tr('Bảng đấu không hợp lệ.'));
+ if(first===second)return c;
+ const ai=a.teams.indexOf(first),bi=b.teams.indexOf(second);
+ const next=c.groups.map(g=>({...g,teams:[...g.teams]}));
+ next.find(g=>g.id===a.id).teams[ai]=second;next.find(g=>g.id===b.id).teams[bi]=first;
+ const affected=new Set([a.id,b.id]);
+ const matches=next.flatMap(g=>affected.has(g.id)?rr(g.teams,g.id):c.matches.filter(m=>m.stage==='league'&&m.group===g.id));
+ c.groups=next;c.matches=matches;c.qualified=false;return c;
 }
 export function standings(c,group=null){
  const ids=group?group.teams:c.teams.map(t=>t.id),ms=c.matches.filter(m=>m.stage==='league'&&m.status==='done'&&(!group||m.group===group.id)),points=rulesFor(c).ranking;

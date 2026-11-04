@@ -5,14 +5,14 @@ const ranking = { win: 1, draw: 0, loss: 0 };
 const setRules = { scoring:'sets', targetPoints:6, winBy:2, cap:null, bestOf:3, teamSize:2, allowDraw:false, setGames:6, tieBreakPoints:7, decidingSet:'standard', deuce:'advantage', ranking };
 export const isSetScoring = rules => rules?.scoring === 'sets';
 export const bestOfOptions = rules => isSetScoring(rules) ? [1,3,5] : BEST_OF;
-export const DEUCE_LABELS = { advantage:tr('Lợi điểm (Advantage)'), 'no-ad':tr('Điểm quyết định (No-Ad / Golden Point)'), star:'Star Point' };
+export const DEUCE_LABELS = { get advantage(){return tr('Lợi điểm (Advantage)')}, get 'no-ad'(){return tr('Điểm quyết định (No-Ad / Golden Point)')}, star:'Star Point' };
 export const isMatchTieBreak = (rules,index,bestOf) => isSetScoring(rules) && rules.decidingSet === 'match-tiebreak' && bestOf > 1 && index === bestOf-1;
 export const SPORTS = {
-  pickleball: { name: 'Pickleball', note: tr('Giải phong trào · giữ luật 11 / cách 2 / trần 15 của ứng dụng'), rules: { targetPoints: 11, winBy: 2, cap: 15, bestOf: 1, teamSize: 2, allowDraw: false, ranking } },
-  badminton: { name: tr('Cầu lông'), note: tr('Mẫu 21 điểm · cách 2 · trần 30 · thắng 2/3 ván'), rules: { targetPoints: 21, winBy: 2, cap: 30, bestOf: 3, teamSize: 2, allowDraw: false, ranking } },
-  tennis: { name:'Tennis', note:tr('Set 6 game · tie-break ở 6–6 · mặc định thắng 2/3 set'), rules:{...setRules,teamSize:1} },
-  padel: { name:'Padel', note:tr('Đánh đôi · set 6 game · tie-break ở 6–6 · tùy chọn Advantage, Golden Point hoặc Star Point'), rules:{...setRules,deuce:'star'} },
-  tabletennis: { name: tr('Bóng bàn'), note: tr('11 điểm · cách 2 · không trần · mẫu thắng 3/5 ván'), rules: { targetPoints: 11, winBy: 2, cap: null, bestOf: 5, teamSize: 1, allowDraw: false, ranking } }
+  pickleball: { name: 'Pickleball', get note(){return tr('Giải phong trào · giữ luật 11 / cách 2 / trần 15 của ứng dụng')}, rules: { targetPoints: 11, winBy: 2, cap: 15, bestOf: 1, teamSize: 2, allowDraw: false, ranking } },
+  badminton: { get name(){return tr('Cầu lông')}, get note(){return tr('Mẫu 21 điểm · cách 2 · trần 30 · thắng 2/3 ván')}, rules: { targetPoints: 21, winBy: 2, cap: 30, bestOf: 3, teamSize: 2, allowDraw: false, ranking } },
+  tennis: { name:'Tennis', get note(){return tr('Set 6 game · tie-break ở 6–6 · mặc định thắng 2/3 set')}, rules:{...setRules,teamSize:1} },
+  padel: { name:'Padel', get note(){return tr('Đánh đôi · set 6 game · tie-break ở 6–6 · tùy chọn Advantage, Golden Point hoặc Star Point')}, rules:{...setRules,deuce:'star'} },
+  tabletennis: { get name(){return tr('Bóng bàn')}, get note(){return tr('11 điểm · cách 2 · không trần · mẫu thắng 3/5 ván')}, rules: { targetPoints: 11, winBy: 2, cap: null, bestOf: 5, teamSize: 1, allowDraw: false, ranking } }
 };
 export const preset = (sport = 'pickleball') => {
   if (!Object.hasOwn(SPORTS, sport)) throw Error(tr('Môn thể thao không hợp lệ.'));
