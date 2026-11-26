@@ -17,7 +17,8 @@
     "ios:build": "node scripts/build-ios.mjs simulator",
     "ios:archive": "node scripts/build-ios.mjs archive",
     "ios:export": "node scripts/build-ios.mjs export",
-    "ios:archive:unsigned": "node scripts/build-ios.mjs archive-unsigned"
+    "ios:archive:unsigned": "node scripts/build-ios.mjs archive-unsigned",
+    "test:updates": "node --test tests/app-updates.test.js"
   },
   "dependencies": {
     "@capacitor/app": "8.1.2",
@@ -25,6 +26,7 @@
     "@capacitor/filesystem": "8.1.5",
     "@capacitor/ios": "8.5.3",
     "@capacitor/share": "8.0.3",
+    "@capawesome/capacitor-app-update": "8.1.1",
     "firebase": "13.1.0"
   },
   "devDependencies": {

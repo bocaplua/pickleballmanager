@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {sheetDismissed} from '../dist/sheet-motion.js';
+test('sheet dismisses only past the distance or deliberate velocity threshold',()=>{assert.equal(sheetDismissed(79,.3),false);assert.equal(sheetDismissed(80,0),true);assert.equal(sheetDismissed(34,2),false);assert.equal(sheetDismissed(35,.61),true);assert.equal(sheetDismissed(35,.6),false);});

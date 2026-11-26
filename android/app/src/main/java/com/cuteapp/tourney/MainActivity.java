@@ -3,6 +3,10 @@ package com.cuteapp.tourney;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.view.WindowManager;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -52,6 +56,7 @@ public class MainActivity extends ComponentActivity {
     private static final String START_URL = "https://" + HOST + "/assets/www/index.html";
     private static final int OPEN_BACKUP = 10, SAVE_BACKUP = 11;
     private WebView web;
+    private StoreActions storeActions;
     private FrameLayout root;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingBackup;
@@ -67,19 +72,18 @@ public class MainActivity extends ComponentActivity {
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
-        updateSystemBars(false);
-        root.setOnApplyWindowInsetsListener((view, insets) -> {
-            if (Build.VERSION.SDK_INT >= 30) {
-                Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                Insets keyboard = insets.getInsets(WindowInsets.Type.ime());
-                view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, keyboard.bottom));
-            } else {
-                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            }
-            // The root already reserves system-bar and keyboard space. Do not
-            // pass the same insets to WebView and add the safe area a second time.
-            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
+        String theme=getPreferences(MODE_PRIVATE).getString("theme-mode","system");
+        updateSystemBars(theme.equals("dark") || theme.equals("system") && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{
+            androidx.core.graphics.Insets bars=insets.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());
+            androidx.core.graphics.Insets keyboard=insets.getInsets(WindowInsetsCompat.Type.ime());
+            view.setPadding(bars.left,bars.top,bars.right,bars.bottom);
+            float density=getResources().getDisplayMetrics().density;
+            double bottom=Math.max(0,(root.getHeight()-bars.top-Math.max(bars.bottom,keyboard.bottom))/density);
+            web.post(()->web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tourney:keyboard-frame',{detail:{bottom:"+bottom+",width:"+(web.getWidth()/density)+",duration:0,startedAt:"+System.currentTimeMillis()+"}}))",null));
+            return WindowInsetsCompat.CONSUMED;
         });
         root.requestApplyInsets();
         WebSettings settings = web.getSettings();
@@ -110,6 +114,9 @@ public class MainActivity extends ComponentActivity {
                 return true;
             }
         });
+        storeActions=new StoreActions(this,(id,value,error)->{
+            if(web!=null&&isAppUrl(Uri.parse(web.getUrl()==null?"":web.getUrl())))web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tourney:native-result',{detail:{id:"+JSONObject.quote(id)+",value:"+(value==null?"null":value.toString())+",error:"+JSONObject.quote(error==null?"":error)+"}}))",null);
+        },status->{if(web!=null)web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tourney:update-state',{detail:{installStatus:"+status+"}}))",null);});
         web.addJavascriptInterface(new BackupBridge(), "RallyAndroid");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -152,7 +159,7 @@ public class MainActivity extends ComponentActivity {
 
     @SuppressWarnings("deprecation")
     private void updateSystemBars(boolean dark) {
-        int headerColor = dark ? Color.rgb(30, 45, 38) : Color.WHITE;
+        int headerColor = dark ? Color.rgb(34, 34, 37) : Color.WHITE;
         root.setBackgroundColor(headerColor);
         web.setBackgroundColor(headerColor);
         WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightStatusBars(!dark);
@@ -177,6 +184,9 @@ public class MainActivity extends ComponentActivity {
     }
 
     public final class BackupBridge {
+        @JavascriptInterface public void setThemeMode(String mode){runOnUiThread(()->{if(web==null||!isAppUrl(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;if(mode.equals("dark")||mode.equals("light")||mode.equals("system"))getPreferences(MODE_PRIVATE).edit().putString("theme-mode",mode).apply();});}
+        @JavascriptInterface public void requestStoreAction(String id,String action){runOnUiThread(()->{if(web==null||id==null||id.length()>100||!isAppUrl(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;storeActions.request(id,action);});}
+
         @JavascriptInterface public void setSystemBars(boolean dark) {
             runOnUiThread(() -> {
                 if (web == null || !isAppUrl(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
@@ -237,7 +247,7 @@ public class MainActivity extends ComponentActivity {
                 try {
                     new JSONObject(json); // Only a JSON object from the app's own document can reach SAF.
                     pendingBackup = json;
-                    String safeName = filename != null && filename.matches("rally-[a-zA-Z0-9-]+\\.json") ? filename : "rally-backup.json";
+                    String safeName = filename != null && filename.matches("tourney-[a-zA-Z0-9-]+\\.json") ? filename : "tourney-backup.json";
                     Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                             .setType("application/json").putExtra(Intent.EXTRA_TITLE, safeName);
                     startActivityForResult(save, SAVE_BACKUP);
@@ -248,6 +258,7 @@ public class MainActivity extends ComponentActivity {
 
     @Override protected void onActivityResult(int request, int result, Intent intent) {
         super.onActivityResult(request, result, intent);
+        if(request==StoreActions.UPDATE_REQUEST){storeActions.result(result);return;}
         if (request == OPEN_BACKUP && fileCallback != null) {
             Uri uri = result == RESULT_OK && intent != null ? intent.getData() : null;
             fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri}); fileCallback = null;
@@ -270,13 +281,15 @@ public class MainActivity extends ComponentActivity {
     }
     private void message(String text) { Toast.makeText(this, text, Toast.LENGTH_LONG).show(); }
     private void handleBack() {
-        web.evaluateJavascript("(()=>{let m=document.querySelector('dialog[open]');if(m?.open){m.close();return true;}"
+        web.evaluateJavascript("(()=>{if(window.TourneyCloseDropdown?.())return true;let m=document.querySelector('dialog[open]');if(m?.open){m.close();return true;}"
                 + "if(document.querySelector('.account-back')){document.querySelector('.account-back').click();return true;}"
                 + "if(document.body.classList.contains('menu-open')){document.body.classList.remove('menu-open');return true;}"
                 + "let b=document.querySelector('nav button[data-id=overview]');if(b&&!b.classList.contains('active')){let t=document.querySelector('nav button[data-id=tournament]');if(t&&!t.disabled&&!t.classList.contains('active'))t.click();else b.click();return true;}return false;})()",
                 value -> { if (!"true".equals(value)) moveTaskToBack(true); });
     }
+    @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('tourney:resume'))",null);}
     @Override protected void onDestroy() {
+        if(storeActions!=null)storeActions.destroy();
         if (googleRequest != null) googleRequest.cancel();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (web != null) { web.removeJavascriptInterface("RallyAndroid"); web.destroy(); web = null; }

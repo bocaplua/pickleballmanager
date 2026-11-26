@@ -2,10 +2,14 @@
 (() => {
   if (!globalThis.RallyAndroid) return;
   if (RallyAndroid.setSystemBars) {
-    const updateSystemBars = () => RallyAndroid.setSystemBars(document.body.classList.contains('dark'));
-    updateSystemBars();
+    const updateSystemBars = () => {RallyAndroid.setSystemBars(document.body.classList.contains('dark'));RallyAndroid.setThemeMode?.(window.TourneyTheme?.mode||'system');};
+    updateSystemBars();window.addEventListener('tourney:theme',updateSystemBars);
     new MutationObserver(updateSystemBars).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
+  let sequence=0;const pending=new Map();
+  window.addEventListener('tourney:native-result',event=>{const data=event.detail,call=pending.get(data.id);if(!call)return;pending.delete(data.id);clearTimeout(call.timer);data.error?call.reject(Error(data.error)):call.resolve(data.value);});
+  const rpc=action=>new Promise((resolve,reject)=>{const id=String(++sequence);const timer=setTimeout(()=>{pending.delete(id);reject(Error('Native action timed out'));},['flexible','immediate'].includes(action)?180000:30000);pending.set(id,{resolve,reject,timer});RallyAndroid.requestStoreAction(id,action);});
+  window.TourneyNative={platform:'android',support:action=>rpc(action),getAppInfo:()=>rpc('info'),updates:{getAppUpdateInfo:()=>rpc('check'),startFlexibleUpdate:()=>rpc('flexible'),performImmediateUpdate:()=>rpc('immediate'),completeFlexibleUpdate:()=>rpc('complete'),openAppStore:()=>rpc('store'),addListener:async(_,callback)=>{const fn=event=>callback(event.detail);window.addEventListener('tourney:update-state',fn);return{remove:()=>window.removeEventListener('tourney:update-state',fn)};}}};
   const originalClick = HTMLAnchorElement.prototype.click;
   const notify = message => {
     const toast = document.querySelector('#toast');

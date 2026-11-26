@@ -9,5 +9,5 @@ index=index.replace('<script type="module" src="app.js"></script>','<script type
 await fs.writeFile(new URL('index.html',web),index);
 let css=await fs.readFile(new URL('styles.css',web),'utf8');css=css.split('\n').filter(line=>!line.trim().startsWith('@import ')).join('\n');await fs.writeFile(new URL('styles.css',web),css);
 await build({entryPoints:[fileURLToPath(new URL('mobile/ios-bridge.js',root))],bundle:true,format:'iife',target:'safari15',outfile:fileURLToPath(new URL('ios-native.js',web))});
-await fs.writeFile(new URL('ios-entry.js',web),"import './ios-native.js';\nawait import('./app.js');\n");
+await fs.writeFile(new URL('ios-entry.js',web),"import './ios-native.js';\nawait window.TourneyLayoutReady;\nawait import('./app.js');\n");
 console.log('Prepared offline iOS assets with native bridge.');
