@@ -38,3 +38,6 @@ releases/ios/
 
 # Unlisted OTA artifacts and bearer links
 legal-site/public/ios/
+
+# Local IDE settings
+.idea/

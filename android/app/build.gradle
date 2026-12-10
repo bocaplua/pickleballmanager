@@ -13,8 +13,9 @@ def googleWebClient = firebaseClient.oauth_client.find { it.client_type == 3 }?.
 if (!googleWebClient) throw new GradleException('Firebase configuration is missing the Google Web OAuth client ID')
 
 android {
+    ndkVersion '27.1.12297006'
     namespace 'com.cuteapp.tourney'
-    compileSdk 36
+    compileSdk 37
     defaultConfig {
         applicationId 'com.cuteapp.tourney'
         minSdk 26
@@ -43,7 +44,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/rallyAssets'))
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/rallyAssets').get().asFile)
 }
 
 dependencies {
