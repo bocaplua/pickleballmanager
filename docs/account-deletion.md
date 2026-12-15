@@ -22,22 +22,14 @@ Emulator dùng dự án giả `demo-tourney-deletion`, chỉ kết nối Auth/Fi
 cũ, giữ dữ liệu tài khoản khác, chặn ghi lại và giữ đồng bộ bình thường trước
 khi yêu cầu xóa. Không xóa tài khoản production để kiểm thử.
 
-## Triển khai còn chờ phê duyệt
+## Triển khai Firestore rules
 
-Chỉ cập nhật Firestore rules của `tourney-55dd6`; không thay Hosting, Auth
-providers hay dữ liệu người dùng. Bản rules đang chạy trước thay đổi được lưu ở
-`work/firebase/before-account-deletion.rules`. Rules mới nằm tại
-`firebase/firestore.rules`.
+Đã triển khai riêng `firestore:rules` lên `tourney-55dd6` ngày 15/12/2026 theo yêu cầu chủ dự án, sau khi sao lưu rules cũ và kiểm thử Auth/Firestore trên emulator với dữ liệu giả. Đã đọc lại release đang chạy để xác nhận khớp chính xác với `firebase/firestore.rules` local.
 
-Rules cho phép chủ tài khoản vừa xác thực tạo khóa xóa và xóa tài liệu của mình,
-chặn tạo/cập nhật dữ liệu khi đã có khóa, và không cho xóa khóa. Quyền đọc tài
-khoản khác và liệt kê dữ liệu vẫn bị từ chối.
+Mô hình quyền vẫn theo tài khoản của người quản lý: người khác không được đọc, sửa, xóa hoặc tạo khóa xóa cho dữ liệu tài khoản này. Chủ tài khoản có thể đồng bộ giữa các thiết bị của mình; không thêm cơ chế cộng tác hoặc đồng quản trị giải.
 
-Bộ duyệt tự động yêu cầu người dùng chấp thuận rõ ràng trước khi chạy lệnh sau:
+Rules mới cho phép chủ tài khoản vừa xác thực (trong 5 phút) tạo khóa xóa, sau đó xóa document của mình. Khóa không cho sửa/xóa và chặn các phiên cũ tạo lại hoặc cập nhật dữ liệu giải. Luồng client tiếp tục xóa dữ liệu local và Auth user; rules không tự động xóa bất kỳ tài khoản nào khi triển khai.
 
-```sh
-npx --yes firebase-tools@15.34.0 deploy --project tourney-55dd6 --only firestore:rules --non-interactive
-```
+Đợt triển khai không thay Hosting, Auth providers, API key restrictions, App Check hoặc dữ liệu người dùng. Chưa thử xóa tài khoản thật hay kiểm tra tương tác trên điện thoại. Emulator đã kiểm tra xóa Auth/dữ liệu giả, cách ly tài khoản, đồng bộ bình thường trước khi xóa, yêu cầu xác thực gần đây và chặn phiên cũ ghi lại dữ liệu.
 
-Chừng nào chưa triển khai rules mới, luồng xóa sẽ dừng ở kiểm tra quyền trước
-khi xóa dữ liệu hoặc tài khoản trên production.
+Khi cần cập nhật rules về sau, kiểm thử và đối chiếu diff trước khi chạy lệnh có phạm vi tương ứng. Không coi việc xuất bản trang hỗ trợ là quyền triển khai rules hoặc xử lý tài khoản người dùng.

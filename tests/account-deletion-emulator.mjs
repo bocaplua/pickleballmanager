@@ -19,6 +19,11 @@ try{
  const claims=seconds=>({sub:uid,user_id:uid,auth_time:Math.floor(Date.now()/1000)-seconds});
  const old=instance('old',claims(0)).db,stale=instance('stale',claims(3600)).db,attacker=instance('attacker',{sub:'attacker',user_id:'attacker',auth_time:Math.floor(Date.now()/1000)}).db;
  await assert.rejects(dbSDK.getDocFromServer(dbSDK.doc(attacker,'rallyLibraries',uid)),error=>error.code==='permission-denied');
+ await assert.rejects(dbSDK.setDoc(dbSDK.doc(attacker,'rallyLibraries',uid),{payload:'unauthorized update',revision:2,updatedAt:dbSDK.serverTimestamp()}),error=>error.code==='permission-denied');
+ await assert.rejects(dbSDK.deleteDoc(dbSDK.doc(attacker,'rallyLibraries',uid)),error=>error.code==='permission-denied');
+ await assert.rejects(dbSDK.setDoc(dbSDK.doc(attacker,'accountDeletions',uid),{schema:1,requestedAt:dbSDK.serverTimestamp()}),error=>error.code==='permission-denied');
+ await assert.rejects(dbSDK.getDocFromServer(dbSDK.doc(owner.db,'rallyLibraries','other-user')),error=>error.code==='permission-denied');
+ await assert.rejects(dbSDK.getDocsFromServer(dbSDK.collection(old,'rallyLibraries')),error=>error.code==='permission-denied');
  await assert.rejects(dbSDK.setDoc(dbSDK.doc(stale,'accountDeletions',uid),{schema:1,requestedAt:dbSDK.serverTimestamp()}),error=>error.code==='permission-denied');
  await assert.rejects(dbSDK.deleteDoc(dbSDK.doc(old,'rallyLibraries',uid)),error=>error.code==='permission-denied');
  // Normal transactional sync continues before the deletion lock is created.

@@ -2,11 +2,11 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function owner(userId) { return request.auth != null && request.auth.uid == userId; }
-  function fresh() { return request.auth != null && request.auth.token.auth_time >= request.time.toMillis() / 1000 - 300; }
+  function fresh(auth, now) { return auth != null && auth.token.auth_time >= now.toMillis() / 1000 - 300; }
   function deleting(userId) { return exists(/databases/$(database)/documents/accountDeletions/$(userId)); }
   match /accountDeletions/{userId} {
    allow get: if owner(userId);
-   allow create: if owner(userId) && fresh()
+   allow create: if owner(userId) && fresh(request.auth, request.time)
     && request.resource.data.keys().hasOnly(['schema', 'requestedAt'])
     && request.resource.data.schema == 1 && request.resource.data.requestedAt == request.time;
    allow list, update, delete: if false;
@@ -23,7 +23,7 @@ service cloud.firestore {
    allow get: if owner();
    allow create: if owner() && !deleting(userId) && valid() && request.resource.data.revision == 1;
    allow update: if owner() && !deleting(userId) && valid() && request.resource.data.revision == resource.data.revision + 1;
-   allow delete: if owner() && fresh() && deleting(userId);
+   allow delete: if owner() && fresh(request.auth, request.time) && deleting(userId);
    allow list: if false;
   }
  }

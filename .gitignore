@@ -41,3 +41,9 @@ legal-site/public/ios/
 
 # Local IDE settings
 .idea/
+
+# Machine-specific assistant settings and private credentials
+.claude/settings.local.json
+*.pem
+*.key
+*.pfx
